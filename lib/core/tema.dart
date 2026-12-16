@@ -9,26 +9,26 @@ class WarnaSalaf {
 }
 
 ThemeData temaTerang() => ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: WarnaSalaf.hijauTua,
-        primary: WarnaSalaf.hijauTua,
-        secondary: WarnaSalaf.emas,
-        surface: WarnaSalaf.krem,
-      ),
-      scaffoldBackgroundColor: WarnaSalaf.krem,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: WarnaSalaf.hijauTua,
-        foregroundColor: WarnaSalaf.krem,
-        centerTitle: true,
-      ),
-    );
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: WarnaSalaf.hijauTua,
+    primary: WarnaSalaf.hijauTua,
+    secondary: WarnaSalaf.emas,
+    surface: WarnaSalaf.krem,
+  ),
+  scaffoldBackgroundColor: WarnaSalaf.krem,
+  appBarTheme: const AppBarTheme(
+    backgroundColor: WarnaSalaf.hijauTua,
+    foregroundColor: WarnaSalaf.krem,
+    centerTitle: true,
+  ),
+);
 
 ThemeData temaGelap() => ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: WarnaSalaf.hijauTua,
-        brightness: Brightness.dark,
-        secondary: WarnaSalaf.emas,
-        surface: WarnaSalaf.malam,
-      ),
-      scaffoldBackgroundColor: WarnaSalaf.malam,
-    );
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: WarnaSalaf.hijauTua,
+    brightness: Brightness.dark,
+    secondary: WarnaSalaf.emas,
+    surface: WarnaSalaf.malam,
+  ),
+  scaffoldBackgroundColor: WarnaSalaf.malam,
+);

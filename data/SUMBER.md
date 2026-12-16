@@ -40,4 +40,8 @@ Teks asalnya dari Al-Maktabah Asy-Syamilah, yang syarat pemakaiannya tidak jelas
 
 ## Font
 
-(Tahap 3) Amiri, Scheherazade New — SIL Open Font License 1.1.
+| Font | File | Sumber | Lisensi |
+|---|---|---|---|
+| Amiri (Regular, Bold) | `assets/fonts/Amiri-*.ttf` | github.com/google/fonts `ofl/amiri` (Copyright 2010-2022 The Amiri Project Authors) | SIL Open Font License 1.1 — teks lengkap: `assets/fonts/Amiri-OFL.txt` |
+
+(Rencana Tahap 3: Scheherazade New sebagai pilihan font kedua.)

@@ -18,10 +18,7 @@ class HasilUrai {
 }
 
 /// Template yang diganti dengan teks tertentu.
-const _templateTeks = {
-  'صل': 'ﷺ',
-  'بسملة': 'بسم الله الرحمن الرحيم',
-};
+const _templateTeks = {'صل': 'ﷺ', 'بسملة': 'بسم الله الرحمن الرحيم'};
 
 /// Template yang isinya sama dengan namanya (doa singkat).
 const _templateSamaNama = {
@@ -44,7 +41,9 @@ final _ref = RegExp(r'<ref[^>/]*/>|<ref[^>]*>.*?</ref>', dotAll: true);
 final _komentar = RegExp(r'<!--.*?-->', dotAll: true);
 final _templateDalam = RegExp(r'\{\{([^{}]*)\}\}');
 final _kataAjaib = RegExp(r'__[^_\s]+__');
-final _kategori = RegExp(r'\[\[\s*(تصنيف|Category|ميديا|ملف|File)\s*:[^\]]*\]\]');
+final _kategori = RegExp(
+  r'\[\[\s*(تصنيف|Category|ميديا|ملف|File)\s*:[^\]]*\]\]',
+);
 final _tautanAlias = RegExp(r'\[\[[^\]|]*\|([^\]]*)\]\]');
 final _tautan = RegExp(r'\[\[([^\]]*)\]\]');
 final _tebal = RegExp(r"'{2,}");
@@ -52,8 +51,11 @@ final _tagHtml = RegExp(r'</?[a-zA-Z][^>]*>');
 final _judul = RegExp(r'^(=+)\s*(.+?)\s*\1\s*$');
 final _spasi = RegExp(r'\s+');
 
-HasilUrai uraiWikitext(String wiki,
-    {required String judulPembuka, RegExp? polaBuang}) {
+HasilUrai uraiWikitext(
+  String wiki, {
+  required String judulPembuka,
+  RegExp? polaBuang,
+}) {
   final peringatan = <String>[];
   var teks = wiki.replaceAll(_komentar, '').replaceAll(_ref, '');
 
@@ -77,7 +79,9 @@ HasilUrai uraiWikitext(String wiki,
   int? levelBuang;
 
   void tutupBab() {
-    if (segmen.isNotEmpty) bab.add(BabData(judul: judulSekarang, segmen: segmen));
+    if (segmen.isNotEmpty) {
+      bab.add(BabData(judul: judulSekarang, segmen: segmen));
+    }
     segmen = <String>[];
   }
 

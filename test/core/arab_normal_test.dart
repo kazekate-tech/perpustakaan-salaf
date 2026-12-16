@@ -4,13 +4,17 @@ import 'package:perpustakaan_salaf/core/arab_normal.dart';
 void main() {
   group('normalisasiArab', () {
     test('menghapus harakat, tanwin, sukun, syaddah', () {
-      expect(normalisasiArab('إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ'),
-          'انما الاعمال بالنيات');
+      expect(
+        normalisasiArab('إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ'),
+        'انما الاعمال بالنيات',
+      );
     });
 
     test('dengan dan tanpa harakat menghasilkan teks yang sama', () {
-      expect(normalisasiArab('بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ'),
-          normalisasiArab('بسم الله الرحمن الرحيم'));
+      expect(
+        normalisasiArab('بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ'),
+        normalisasiArab('بسم الله الرحمن الرحيم'),
+      );
     });
 
     test('menghapus tatwil dan alif khanjariyah', () {

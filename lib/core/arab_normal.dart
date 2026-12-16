@@ -11,7 +11,8 @@ library;
 // (U+0670), tanda kecil (U+0610–U+061A), tanda waqaf Al-Quran (U+06D6–U+06ED),
 // dan tatwil (U+0640).
 final _tandaDibuang = RegExp(
-    '[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]');
+  '[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]',
+);
 
 const _gantiHuruf = {
   'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', //

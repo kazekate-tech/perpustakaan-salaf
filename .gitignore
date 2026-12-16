@@ -49,3 +49,6 @@ app.*.map.json
 
 # Database kitab dibuat otomatis oleh tools/build_db.dart
 /assets/db/
+
+# Gambar pratinjau (dibuat ulang kapan saja)
+/test_pratinjau/out/

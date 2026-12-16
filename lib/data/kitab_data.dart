@@ -37,8 +37,10 @@ class KategoriData {
     required this.urutan,
   });
 
-  factory KategoriData.fromJson(Map<String, dynamic> j,
-      {String asal = 'kategori.json'}) {
+  factory KategoriData.fromJson(
+    Map<String, dynamic> j, {
+    String asal = 'kategori.json',
+  }) {
     return KategoriData(
       slug: _wajibTeks(j, 'slug', asal),
       namaId: _wajibTeks(j, 'nama_id', asal),
@@ -78,8 +80,10 @@ class KitabData {
   factory KitabData.fromJson(Map<String, dynamic> j, {required String asal}) {
     final id = _wajibTeks(j, 'id', asal);
     if (!_polaId.hasMatch(id)) {
-      throw DataKitabTidakValid('$asal: "id" hanya boleh huruf kecil, angka, '
-          'dan tanda "-" (contoh: arbain-nawawi).');
+      throw DataKitabTidakValid(
+        '$asal: "id" hanya boleh huruf kecil, angka, '
+        'dan tanda "-" (contoh: arbain-nawawi).',
+      );
     }
     final babJson = j['bab'];
     if (babJson is! List || babJson.isEmpty) {
@@ -95,14 +99,16 @@ class KitabData {
       final seg = b['segmen'];
       if (seg is! List || seg.isEmpty) {
         throw DataKitabTidakValid(
-            '$tempat: "segmen" wajib berisi minimal satu teks.');
+          '$tempat: "segmen" wajib berisi minimal satu teks.',
+        );
       }
       final daftar = <String>[];
       for (var k = 0; k < seg.length; k++) {
         final s = seg[k];
         if (s is! String || s.trim().isEmpty) {
           throw DataKitabTidakValid(
-              '$tempat, segmen ke-${k + 1}: teks kosong.');
+            '$tempat, segmen ke-${k + 1}: teks kosong.',
+          );
         }
         daftar.add(s.trim());
       }

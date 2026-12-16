@@ -7,9 +7,9 @@ import 'package:perpustakaan_salaf/data/impor_kitab.dart';
 import 'package:perpustakaan_salaf/data/kitab_data.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-Map<String, dynamic> _fixture() => jsonDecode(
-        File('test/fixtures/kitab_uji.json').readAsStringSync())
-    as Map<String, dynamic>;
+Map<String, dynamic> _fixture() =>
+    jsonDecode(File('test/fixtures/kitab_uji.json').readAsStringSync())
+        as Map<String, dynamic>;
 
 List<KategoriData> _kategori() =>
     (jsonDecode(File('data/kategori.json').readAsStringSync()) as List)
@@ -24,9 +24,10 @@ Database _imporFixture() {
 
 List<String> _cari(Database db, String kataKunci) => db
     .select(
-        'SELECT s.teks_asli FROM segmen_fts f JOIN segmen s ON s.id = f.rowid '
-        'WHERE segmen_fts MATCH ? ORDER BY s.id',
-        ['"${normalisasiArab(kataKunci)}"'])
+      'SELECT s.teks_asli FROM segmen_fts f JOIN segmen s ON s.id = f.rowid '
+      'WHERE segmen_fts MATCH ? ORDER BY s.id',
+      ['"${normalisasiArab(kataKunci)}"'],
+    )
     .map((r) => r['teks_asli'] as String)
     .toList();
 
@@ -40,8 +41,12 @@ void main() {
       expect(kitab['wafat_h'], 676);
       expect(kitab['lisensi'], 'Domain publik');
       expect(db.select('SELECT COUNT(*) n FROM bab').first['n'], 2);
-      expect(db.select('SELECT nomor FROM segmen ORDER BY id').map((r) => r['nomor']),
-          [1, 2, 3]);
+      expect(
+        db
+            .select('SELECT nomor FROM segmen ORDER BY id')
+            .map((r) => r['nomor']),
+        [1, 2, 3],
+      );
     });
 
     test('teks_asli disimpan utuh, teks_polos tanpa harakat', () {
@@ -52,8 +57,9 @@ void main() {
     });
 
     test('pencarian tanpa harakat menemukan teks berharakat', () {
-      expect(_cari(_imporFixture(), 'الاعمال'),
-          ['إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ']);
+      expect(_cari(_imporFixture(), 'الاعمال'), [
+        'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',
+      ]);
     });
 
     test('pencarian berharakat menemukan teks tanpa harakat', () {
@@ -61,23 +67,33 @@ void main() {
     });
 
     test('pencarian potongan kata (tanpa "ال" atau "بـ") tetap ketemu', () {
-      expect(_cari(_imporFixture(), 'نيات'),
-          ['إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ']);
+      expect(_cari(_imporFixture(), 'نيات'), [
+        'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',
+      ]);
     });
 
     test('kategori tidak dikenal ditolak', () {
       final j = _fixture()..['kategori'] = 'tidak-ada';
       expect(
-          () => imporKitab(sqlite3.openInMemory(), _kategori(),
-              [KitabData.fromJson(j, asal: 'uji')]),
-          throwsA(isA<DataKitabTidakValid>().having(
-              (e) => e.pesan, 'pesan', contains('tidak-ada'))));
+        () => imporKitab(sqlite3.openInMemory(), _kategori(), [
+          KitabData.fromJson(j, asal: 'uji'),
+        ]),
+        throwsA(
+          isA<DataKitabTidakValid>().having(
+            (e) => e.pesan,
+            'pesan',
+            contains('tidak-ada'),
+          ),
+        ),
+      );
     });
 
     test('id kitab ganda ditolak', () {
       final k = KitabData.fromJson(_fixture(), asal: 'uji');
-      expect(() => imporKitab(sqlite3.openInMemory(), _kategori(), [k, k]),
-          throwsA(isA<DataKitabTidakValid>()));
+      expect(
+        () => imporKitab(sqlite3.openInMemory(), _kategori(), [k, k]),
+        throwsA(isA<DataKitabTidakValid>()),
+      );
     });
   });
 
@@ -86,32 +102,44 @@ void main() {
       test('tanpa "$kolom"', () {
         final j = _fixture()..remove(kolom);
         expect(
-            () => KitabData.fromJson(j, asal: 'arbain.json'),
-            throwsA(isA<DataKitabTidakValid>()
+          () => KitabData.fromJson(j, asal: 'arbain.json'),
+          throwsA(
+            isA<DataKitabTidakValid>()
                 .having((e) => e.pesan, 'pesan', contains(kolom))
-                .having((e) => e.pesan, 'pesan', contains('arbain.json'))));
+                .having((e) => e.pesan, 'pesan', contains('arbain.json')),
+          ),
+        );
       });
     }
 
     test('id dengan huruf besar/spasi ditolak', () {
       final j = _fixture()..['id'] = 'Kitab Uji';
-      expect(() => KitabData.fromJson(j, asal: 'uji'),
-          throwsA(isA<DataKitabTidakValid>()));
+      expect(
+        () => KitabData.fromJson(j, asal: 'uji'),
+        throwsA(isA<DataKitabTidakValid>()),
+      );
     });
 
     test('bab kosong ditolak', () {
       final j = _fixture()..['bab'] = [];
-      expect(() => KitabData.fromJson(j, asal: 'uji'),
-          throwsA(isA<DataKitabTidakValid>()));
+      expect(
+        () => KitabData.fromJson(j, asal: 'uji'),
+        throwsA(isA<DataKitabTidakValid>()),
+      );
     });
 
     test('segmen kosong ditolak', () {
       final j = _fixture()
         ..['bab'] = [
-          {'judul': 'باب', 'segmen': ['  ']}
+          {
+            'judul': 'باب',
+            'segmen': ['  '],
+          },
         ];
-      expect(() => KitabData.fromJson(j, asal: 'uji'),
-          throwsA(isA<DataKitabTidakValid>()));
+      expect(
+        () => KitabData.fromJson(j, asal: 'uji'),
+        throwsA(isA<DataKitabTidakValid>()),
+      );
     });
   });
 
@@ -130,7 +158,10 @@ void main() {
     expect(ringkasan.jumlahSegmen, 3);
     final db = sqlite3.open(out.path);
     addTearDown(db.close);
-    expect(db.select('PRAGMA user_version').first.values.first, versiSkemaKitab);
+    expect(
+      db.select('PRAGMA user_version').first.values.first,
+      versiSkemaKitab,
+    );
   });
 
   test('folder kitab belum ada: tetap berhasil dengan 0 kitab', () {

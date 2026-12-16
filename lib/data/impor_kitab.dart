@@ -61,7 +61,10 @@ const skemaKitab = [
 
 /// Membuat tabel lalu mengisi [db] (harus kosong) dengan [kategori] dan [kitab].
 void imporKitab(
-    Database db, List<KategoriData> kategori, List<KitabData> kitab) {
+  Database db,
+  List<KategoriData> kategori,
+  List<KitabData> kitab,
+) {
   final idKategori = <String, int>{};
   for (final k in kategori) {
     if (idKategori.containsKey(k.slug)) {
@@ -73,12 +76,14 @@ void imporKitab(
   for (final k in kitab) {
     if (!idKategori.containsKey(k.kategori)) {
       throw DataKitabTidakValid(
-          'Kitab "${k.id}": kategori "${k.kategori}" tidak ada di '
-          'kategori.json (pilihan: ${idKategori.keys.join(', ')}).');
+        'Kitab "${k.id}": kategori "${k.kategori}" tidak ada di '
+        'kategori.json (pilihan: ${idKategori.keys.join(', ')}).',
+      );
     }
     if (!idKitab.add(k.id)) {
       throw DataKitabTidakValid(
-          'id kitab "${k.id}" dipakai lebih dari sekali.');
+        'id kitab "${k.id}" dipakai lebih dari sekali.',
+      );
     }
   }
 
@@ -87,21 +92,33 @@ void imporKitab(
     for (final sql in skemaKitab) {
       db.execute(sql);
     }
-    final insKategori = db.prepare('INSERT INTO kategori '
-        '(id, slug, nama_id, nama_ar, urutan) VALUES (?,?,?,?,?)');
+    final insKategori = db.prepare(
+      'INSERT INTO kategori '
+      '(id, slug, nama_id, nama_ar, urutan) VALUES (?,?,?,?,?)',
+    );
     for (final k in kategori) {
-      insKategori
-          .execute([idKategori[k.slug], k.slug, k.namaId, k.namaAr, k.urutan]);
+      insKategori.execute([
+        idKategori[k.slug],
+        k.slug,
+        k.namaId,
+        k.namaAr,
+        k.urutan,
+      ]);
     }
     insKategori.close();
 
-    final insKitab = db.prepare('INSERT INTO kitab (id, kategori_id, judul_ar, '
-        'judul_id, penulis_ar, penulis_id, wafat_h, wafat_m, sumber, lisensi) '
-        'VALUES (?,?,?,?,?,?,?,?,?,?)');
-    final insBab =
-        db.prepare('INSERT INTO bab (kitab_id, urutan, judul) VALUES (?,?,?)');
-    final insSegmen = db.prepare('INSERT INTO segmen '
-        '(kitab_id, bab_id, nomor, teks_asli, teks_polos) VALUES (?,?,?,?,?)');
+    final insKitab = db.prepare(
+      'INSERT INTO kitab (id, kategori_id, judul_ar, '
+      'judul_id, penulis_ar, penulis_id, wafat_h, wafat_m, sumber, lisensi) '
+      'VALUES (?,?,?,?,?,?,?,?,?,?)',
+    );
+    final insBab = db.prepare(
+      'INSERT INTO bab (kitab_id, urutan, judul) VALUES (?,?,?)',
+    );
+    final insSegmen = db.prepare(
+      'INSERT INTO segmen '
+      '(kitab_id, bab_id, nomor, teks_asli, teks_polos) VALUES (?,?,?,?,?)',
+    );
     for (final k in kitab) {
       insKitab.execute([
         k.id, idKategori[k.kategori], k.judulAr, k.judulId, k.penulisAr, //
@@ -113,8 +130,7 @@ void imporKitab(
         final babId = db.lastInsertRowId;
         for (final teks in k.bab[i].segmen) {
           nomor++;
-          insSegmen
-              .execute([k.id, babId, nomor, teks, normalisasiArab(teks)]);
+          insSegmen.execute([k.id, babId, nomor, teks, normalisasiArab(teks)]);
         }
       }
     }
@@ -146,17 +162,18 @@ RingkasanImpor bangunDatabaseDariFolder(Directory folderData, File output) {
       .toList();
 
   final folderKitab = Directory('${folderData.path}/kitab');
-  final fileKitab = (folderKitab.existsSync()
-          ? folderKitab.listSync()
-          : <FileSystemEntity>[])
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.json'))
-      .toList()
-    ..sort((a, b) => a.path.compareTo(b.path));
+  final fileKitab =
+      (folderKitab.existsSync() ? folderKitab.listSync() : <FileSystemEntity>[])
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.json'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
   final kitab = [
     for (final f in fileKitab)
-      KitabData.fromJson(_bacaJson(f) as Map<String, dynamic>,
-          asal: f.uri.pathSegments.last),
+      KitabData.fromJson(
+        _bacaJson(f) as Map<String, dynamic>,
+        asal: f.uri.pathSegments.last,
+      ),
   ];
 
   output.parent.createSync(recursive: true);
@@ -171,7 +188,9 @@ RingkasanImpor bangunDatabaseDariFolder(Directory folderData, File output) {
   }
   sementara.renameSync(output.path);
   final jumlahSegmen = kitab.fold<int>(
-      0, (n, k) => n + k.bab.fold<int>(0, (m, b) => m + b.segmen.length));
+    0,
+    (n, k) => n + k.bab.fold<int>(0, (m, b) => m + b.segmen.length),
+  );
   return RingkasanImpor(kitab.length, jumlahSegmen);
 }
 
@@ -180,6 +199,7 @@ Object? _bacaJson(File f) {
     return jsonDecode(f.readAsStringSync());
   } on FormatException catch (e) {
     throw DataKitabTidakValid(
-        '${f.uri.pathSegments.last}: bukan JSON yang benar (${e.message}).');
+      '${f.uri.pathSegments.last}: bukan JSON yang benar (${e.message}).',
+    );
   }
 }

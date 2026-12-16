@@ -22,21 +22,28 @@ void main() {
     tmp.deleteSync(recursive: true);
   });
 
-  int jumlahHasil(String kataKunci) => db.select(
-      'SELECT COUNT(*) n FROM segmen_fts WHERE segmen_fts MATCH ?',
-      ['"${normalisasiArab(kataKunci)}"']).first['n'] as int;
+  int jumlahHasil(String kataKunci) =>
+      db.select('SELECT COUNT(*) n FROM segmen_fts WHERE segmen_fts MATCH ?', [
+            '"${normalisasiArab(kataKunci)}"',
+          ]).first['n']
+          as int;
 
   test('setiap kitab punya sumber dan lisensi yang tercatat di SUMBER.md', () {
     final sumberMd = File('data/SUMBER.md').readAsStringSync();
     for (final r in db.select('SELECT id, sumber, lisensi FROM kitab')) {
-      expect(sumberMd, contains('`${r['id']}`'),
-          reason: 'Kitab ${r['id']} belum dicatat di data/SUMBER.md');
+      expect(
+        sumberMd,
+        contains('`${r['id']}`'),
+        reason: 'Kitab ${r['id']} belum dicatat di data/SUMBER.md',
+      );
     }
   });
 
   test('Al-Ushul Ats-Tsalatsah: 4 bab, judul sesuai', () {
     final bab = db
-        .select("SELECT judul FROM bab WHERE kitab_id = 'ushul-tsalatsah' ORDER BY urutan")
+        .select(
+          "SELECT judul FROM bab WHERE kitab_id = 'ushul-tsalatsah' ORDER BY urutan",
+        )
         .map((r) => r['judul'])
         .toList();
     expect(bab, ['مقدمة', 'الأصل الأول', 'الأصل الثاني', 'الأصل الثالث']);

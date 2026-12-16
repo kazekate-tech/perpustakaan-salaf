@@ -29,7 +29,10 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | Dua database: `kitab.db` (aset, hanya dibaca) & `user.db` (data pengguna) | Memperbarui kitab tidak menghapus bookmark/catatan |
 | Teks punya `teks_asli` + `teks_polos` (tanpa harakat, huruf diseragamkan) | Pencarian tidak terpengaruh harakat |
 | Skrip impor JSON → SQLite ditulis dalam Dart | Fungsi penyeragam teks dipakai bersama aplikasi & skrip |
-| Font Amiri & Scheherazade New (SIL OFL) | Bebas lisensi, jelas untuk teks Arab |
+| Font Amiri (SIL OFL) dipasang sejak Tahap 2; semua teks Arab lewat widget `TeksArab` (RTL + Amiri). Scheherazade New menyusul di Tahap 3 | Bebas lisensi, jelas untuk teks Arab |
+| kitab.db disalin dari aset ke folder aplikasi hanya bila `assets/db/kitab.versi` (SHA1, dibuat build_db) berubah | Cepat saat dibuka; otomatis diperbarui saat APK baru dipasang |
+| Layar menerima `RepositoriKitab` lewat konstruktor (tanpa paket state management) | Sederhana; tes widget memakai database data uji (`test/bantuan_uji.dart`) |
+| Pratinjau layar: `flutter test --update-goldens test_pratinjau` → PNG di `test_pratinjau/out/` | Pemilik memakai iPhone, tidak bisa memasang APK; gambar ini dikirim sebagai pratinjau |
 | Aplikasi non-komersial → teks berlisensi NC boleh dipakai dengan atribusi | Jawaban pemilik: "selalu gratis" |
 | Sumber teks utama: **Wikisource Arab** (CC BY-SA 4.0); OpenITI tidak dipakai | Lisensi OpenITI tidak tercantum & tak bisa diverifikasi; Wikisource jelas |
 | Cara menambah kitab: simpan wikitext di `data/sumber/wikisource/`, buat `<id>.meta.json`, jalankan `tools/wikisource_ke_json.dart`, catat di SUMBER.md | Bisa diulang & diperiksa |
@@ -51,7 +54,10 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 lib/main.dart              akar aplikasi (AplikasiSalaf)
 lib/core/                  tema & warna, arab_normal.dart (penyeragam teks Arab)
 lib/data/                  kitab_data.dart (format JSON + validasi), impor_kitab.dart (skema + impor)
-lib/fitur/<fitur>/         satu folder per layar/fitur
+lib/fitur/<fitur>/         satu folder per layar: beranda, daftar_kitab, daftar_isi
+lib/data/repositori_kitab.dart  semua query untuk layar; penyiap_database.dart  salin aset → folder aplikasi
+assets/fonts/              Amiri + teks lisensi OFL
+test_pratinjau/            pembuat gambar pratinjau layar (tidak dijalankan CI)
 test/                      pengujian
 data/kategori.json         6 kategori
 data/kitab/*.json          sumber teks kitab (satu file per kitab)
@@ -77,9 +83,11 @@ flutter build apk --release
 
 - **Tahap 0 — selesai.** Build GitHub Actions hijau (APK ±20 MB). Pemilik memakai iPhone;
   target pengguna Android, jadi APK diuji di HP Android bila tersedia.
-- **Tahap 1 — selesai (menunggu pemeriksaan pemilik).** Penyeragam teks Arab, format JSON +
+- **Tahap 1 — selesai.** Penyeragam teks Arab, format JSON +
   validasi, skema kitab.db + FTS5 trigram, `tools/build_db.dart`, konverter Wikisource,
   kitab contoh **Al-Ushul Ats-Tsalatsah** (4 bab, 85 segmen). 39 tes lulus.
 - Ditunda: Al-Arba'un (Wikisource memuat syarah tanpa nama penulis) dan Kitab At-Tauhid
   (paragraf terduplikasi) — lihat `data/SUMBER.md`. Direncanakan masuk di Tahap 6.
-- Berikutnya: **Tahap 2** — Beranda (kategori), daftar kitab, daftar isi.
+- **Tahap 2 — selesai.** Beranda (6 kategori + ornamen bintang delapan), daftar kitab
+  per kategori, daftar isi + sumber/lisensi. Ketuk bab → pesan "hadir di Tahap 3". 52 tes lulus.
+- Berikutnya: **Tahap 3** — pembaca: font, RTL, ukuran huruf, mode malam, lanjutkan bacaan.
