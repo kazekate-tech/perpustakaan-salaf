@@ -145,8 +145,10 @@ RingkasanImpor bangunDatabaseDariFolder(Directory folderData, File output) {
       .map((e) => KategoriData.fromJson(e as Map<String, dynamic>))
       .toList();
 
-  final fileKitab = Directory('${folderData.path}/kitab')
-      .listSync()
+  final folderKitab = Directory('${folderData.path}/kitab');
+  final fileKitab = (folderKitab.existsSync()
+          ? folderKitab.listSync()
+          : <FileSystemEntity>[])
       .whereType<File>()
       .where((f) => f.path.endsWith('.json'))
       .toList()

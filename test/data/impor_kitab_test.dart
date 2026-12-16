@@ -132,4 +132,14 @@ void main() {
     addTearDown(db.close);
     expect(db.select('PRAGMA user_version').first.values.first, versiSkemaKitab);
   });
+
+  test('folder kitab belum ada: tetap berhasil dengan 0 kitab', () {
+    final tmp = Directory.systemTemp.createTempSync('salaf');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    File('data/kategori.json').copySync('${tmp.path}/kategori.json');
+
+    final r = bangunDatabaseDariFolder(tmp, File('${tmp.path}/kitab.db'));
+
+    expect(r.jumlahKitab, 0);
+  });
 }
