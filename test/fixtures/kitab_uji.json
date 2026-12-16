@@ -1,0 +1,23 @@
+{
+  "_catatan": "DATA UJI untuk pengujian otomatis, BUKAN kitab sungguhan.",
+  "id": "kitab-uji",
+  "kategori": "hadits",
+  "judul_ar": "كتاب الاختبار",
+  "judul_id": "Kitab Uji",
+  "penulis_ar": "مؤلف الاختبار",
+  "penulis_id": "Penulis Uji",
+  "wafat_h": 676,
+  "wafat_m": 1277,
+  "sumber": "Data uji buatan sendiri",
+  "lisensi": "Domain publik",
+  "bab": [
+    {
+      "judul": "الباب الأول",
+      "segmen": ["بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ", "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ"]
+    },
+    {
+      "judul": "الباب الثاني",
+      "segmen": ["الصلاة عماد الدين"]
+    }
+  ]
+}

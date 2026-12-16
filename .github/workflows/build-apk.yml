@@ -29,6 +29,9 @@ jobs:
       - name: Unduh paket
         run: flutter pub get
 
+      - name: Buat database kitab (JSON -> SQLite)
+        run: dart run tools/build_db.dart
+
       - name: Periksa kode
         run: flutter analyze
 

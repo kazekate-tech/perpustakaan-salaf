@@ -22,7 +22,10 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 |---|---|
 | Flutter 3.50.3, Android saja | Permintaan pemilik; versi dikunci di workflow CI |
 | Material lewat paket `material_ui` | Bawaan template Flutter 3.50 (import `package:material_ui/material_ui.dart`) |
-| `sqlite3` + `sqlite3_flutter_libs` (bukan `sqflite`) | FTS5 tidak dijamin ada di SQLite bawaan HP |
+| Paket `sqlite3` versi 3.x (bukan `sqflite`; `sqlite3_flutter_libs` sudah pensiun) | Membawa SQLite sendiri (3.54) lengkap dengan FTS5; SQLite bawaan HP tidak dijamin punya FTS5 |
+| FTS5 dengan tokenizer **trigram** | Potongan kata ketemu ("نيات" → "بالنيات"); kata kunci minimal 3 huruf untuk pakai indeks |
+| user.db merujuk segmen lewat (kitab_id, nomor), bukan segmen.id | Bookmark tetap cocok walaupun kitab.db dibuat ulang |
+| `assets/db/kitab.db` tidak disimpan di git; dibuat oleh `dart run tools/build_db.dart` (juga otomatis di CI) | Menghindari file biner basi |
 | Dua database: `kitab.db` (aset, hanya dibaca) & `user.db` (data pengguna) | Memperbarui kitab tidak menghapus bookmark/catatan |
 | Teks punya `teks_asli` + `teks_polos` (tanpa harakat, huruf diseragamkan) | Pencarian tidak terpengaruh harakat |
 | Skrip impor JSON → SQLite ditulis dalam Dart | Fungsi penyeragam teks dipakai bersama aplikasi & skrip |
@@ -43,11 +46,14 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 
 ```
 lib/main.dart              akar aplikasi (AplikasiSalaf)
-lib/core/                  tema & warna (nanti: penyeragam teks Arab)
+lib/core/                  tema & warna, arab_normal.dart (penyeragam teks Arab)
+lib/data/                  kitab_data.dart (format JSON + validasi), impor_kitab.dart (skema + impor)
 lib/fitur/<fitur>/         satu folder per layar/fitur
 test/                      pengujian
-data/kitab/*.json          (Tahap 1) sumber teks kitab
-tools/build_db.dart        (Tahap 1) skrip impor JSON → assets/db/kitab.db
+data/kategori.json         6 kategori
+data/kitab/*.json          sumber teks kitab (satu file per kitab)
+data/SUMBER.md             sumber & lisensi tiap kitab/font
+tools/build_db.dart        skrip impor JSON → assets/db/kitab.db
 docs/superpowers/          desain & rencana per tahap
 .github/workflows/         build APK otomatis
 ```
@@ -56,6 +62,7 @@ docs/superpowers/          desain & rencana per tahap
 
 ```
 flutter pub get
+dart run tools/build_db.dart   # buat assets/db/kitab.db
 flutter analyze
 flutter test
 flutter build apk --release
@@ -63,7 +70,9 @@ flutter build apk --release
 
 ## Status terkini
 
-- **Tahap 0 — Kerangka & build otomatis:** kode selesai, build GitHub Actions pertama hijau
-  (APK ±20 MB). Menunggu: APK dicoba di HP pemilik.
-- Berikutnya: **Tahap 1** — format JSON, penyeragam teks Arab + tes, skrip impor, 1 kitab contoh
-  (cek lisensi OpenITI vs Wikisource Arab dulu).
+- **Tahap 0 — selesai.** Build GitHub Actions hijau (APK ±20 MB). Pemilik memakai iPhone;
+  target pengguna Android, jadi APK diuji di HP Android bila tersedia.
+- **Tahap 1 — sedang berjalan.** Selesai: penyeragam teks Arab, format JSON + validasi,
+  skema kitab.db + FTS5 trigram, skrip `tools/build_db.dart`, langkah CI (26 tes lulus).
+  Menunggu: keputusan pemilik soal sumber teks (lihat `data/SUMBER.md`), lalu konversi
+  1 kitab contoh ke JSON.

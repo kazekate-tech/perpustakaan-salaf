@@ -1,0 +1,8 @@
+[
+  { "slug": "aqidah", "nama_id": "Aqidah", "nama_ar": "العقيدة", "urutan": 1 },
+  { "slug": "hadits", "nama_id": "Hadits", "nama_ar": "الحديث", "urutan": 2 },
+  { "slug": "fiqih", "nama_id": "Fiqih", "nama_ar": "الفقه", "urutan": 3 },
+  { "slug": "adab", "nama_id": "Adab & Akhlak", "nama_ar": "الآداب والأخلاق", "urutan": 4 },
+  { "slug": "tafsir", "nama_id": "Tafsir", "nama_ar": "التفسير", "urutan": 5 },
+  { "slug": "sirah", "nama_id": "Sirah", "nama_ar": "السيرة", "urutan": 6 }
+]
