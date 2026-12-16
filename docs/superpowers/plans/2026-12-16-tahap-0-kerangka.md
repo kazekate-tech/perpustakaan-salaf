@@ -38,7 +38,7 @@
 **Files:** Create `.github/workflows/build-apk.yml`
 
 - [x] Workflow: push ke `main`, pull request, dan manual (`workflow_dispatch`); langkah pub get → analyze → test → `flutter build apk --release` → upload artifact `perpustakaan-salaf-apk`.
-- [ ] Verifikasi: run di tab Actions berwarna hijau dan artifact bisa diunduh lalu dipasang di HP.
+- [x] Verifikasi: run di tab Actions berwarna hijau (dicoba di HP: menunggu pemilik) dan artifact bisa diunduh lalu dipasang di HP.
 
 ### Task 3: Dokumentasi
 

@@ -63,7 +63,7 @@ flutter build apk --release
 
 ## Status terkini
 
-- **Tahap 0 — Kerangka & build otomatis:** kode selesai (analyze & test lulus di cloud).
-  Menunggu: build pertama di GitHub Actions hijau dan APK dicoba di HP pemilik.
+- **Tahap 0 — Kerangka & build otomatis:** kode selesai, build GitHub Actions pertama hijau
+  (APK ±20 MB). Menunggu: APK dicoba di HP pemilik.
 - Berikutnya: **Tahap 1** — format JSON, penyeragam teks Arab + tes, skrip impor, 1 kitab contoh
   (cek lisensi OpenITI vs Wikisource Arab dulu).
