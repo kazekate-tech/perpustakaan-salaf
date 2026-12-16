@@ -31,6 +31,9 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | Skrip impor JSON → SQLite ditulis dalam Dart | Fungsi penyeragam teks dipakai bersama aplikasi & skrip |
 | Font Amiri & Scheherazade New (SIL OFL) | Bebas lisensi, jelas untuk teks Arab |
 | Aplikasi non-komersial → teks berlisensi NC boleh dipakai dengan atribusi | Jawaban pemilik: "selalu gratis" |
+| Sumber teks utama: **Wikisource Arab** (CC BY-SA 4.0); OpenITI tidak dipakai | Lisensi OpenITI tidak tercantum & tak bisa diverifikasi; Wikisource jelas |
+| Cara menambah kitab: simpan wikitext di `data/sumber/wikisource/`, buat `<id>.meta.json`, jalankan `tools/wikisource_ke_json.dart`, catat di SUMBER.md | Bisa diulang & diperiksa |
+| Jaringan cloud: environment `perpustakaan-salaf` mengizinkan ar.wikisource.org & zenodo.org | Zenodo sendiri memblokir server cloud |
 | APK rilis sementara ditandatangani kunci debug | Kunci rilis sendiri dibuat di Tahap 6 (setelah itu APK lama perlu di-uninstall sekali) |
 | applicationId `org.perpustakaansalaf.perpustakaan_salaf`, label "Kitab Salaf" | — |
 
@@ -52,8 +55,10 @@ lib/fitur/<fitur>/         satu folder per layar/fitur
 test/                      pengujian
 data/kategori.json         6 kategori
 data/kitab/*.json          sumber teks kitab (satu file per kitab)
-data/SUMBER.md             sumber & lisensi tiap kitab/font
+data/sumber/               teks mentah dari sumber + <id>.meta.json (bahan konversi)
+data/SUMBER.md             sumber & lisensi tiap kitab/font (wajib; dicek tes)
 tools/build_db.dart        skrip impor JSON → assets/db/kitab.db
+tools/wikisource_ke_json.dart  konversi wikitext Wikisource → data/kitab/<id>.json
 docs/superpowers/          desain & rencana per tahap
 .github/workflows/         build APK otomatis
 ```
@@ -72,7 +77,9 @@ flutter build apk --release
 
 - **Tahap 0 — selesai.** Build GitHub Actions hijau (APK ±20 MB). Pemilik memakai iPhone;
   target pengguna Android, jadi APK diuji di HP Android bila tersedia.
-- **Tahap 1 — sedang berjalan.** Selesai: penyeragam teks Arab, format JSON + validasi,
-  skema kitab.db + FTS5 trigram, skrip `tools/build_db.dart`, langkah CI (26 tes lulus).
-  Menunggu: keputusan pemilik soal sumber teks (lihat `data/SUMBER.md`), lalu konversi
-  1 kitab contoh ke JSON.
+- **Tahap 1 — selesai (menunggu pemeriksaan pemilik).** Penyeragam teks Arab, format JSON +
+  validasi, skema kitab.db + FTS5 trigram, `tools/build_db.dart`, konverter Wikisource,
+  kitab contoh **Al-Ushul Ats-Tsalatsah** (4 bab, 85 segmen). 39 tes lulus.
+- Ditunda: Al-Arba'un (Wikisource memuat syarah tanpa nama penulis) dan Kitab At-Tauhid
+  (paragraf terduplikasi) — lihat `data/SUMBER.md`. Direncanakan masuk di Tahap 6.
+- Berikutnya: **Tahap 2** — Beranda (kategori), daftar kitab, daftar isi.

@@ -1,30 +1,42 @@
 # Sumber & Lisensi
 
-Setiap kitab dan font yang masuk ke aplikasi WAJIB dicatat di sini.
+Setiap kitab dan font yang masuk ke aplikasi WAJIB dicatat di sini
+(pengujian otomatis akan gagal kalau sebuah kitab belum tercatat).
 Aplikasi ini **gratis dan non-komersial**.
 
 ## Kitab
 
-| Kitab | File | Sumber teks | Lisensi | Status |
+| Kitab | id | Sumber teks | Lisensi | Status |
 |---|---|---|---|---|
-| Al-Arba'un An-Nawawiyah | – | belum dipilih | – | Menunggu keputusan pemilik |
-| Al-Ushul Ats-Tsalatsah | – | belum dipilih | – | Menunggu keputusan pemilik |
-| Kitab At-Tauhid | – | belum dipilih | – | Menunggu keputusan pemilik |
+| Al-Ushul Ats-Tsalatsah — Syaikh Muhammad bin Abdul Wahhab (w. 1206 H) | `ushul-tsalatsah` | Wikisource Arab «الأصول الثلاثة», [revisi 530551](https://ar.wikisource.org/w/index.php?oldid=530551) (3 Juni 2025). File asli: `sumber/wikisource/ushul-tsalatsah.wiki` (SHA1 `d3f3bdbd556fc88ed7d36b2fdcd42def2ca0d5da`) | CC BY-SA 4.0 | ✅ Dipakai |
+| Al-Arba'un An-Nawawiyah — Imam An-Nawawi (w. 676 H) | – | Kandidat: Wikisource «الأربعون النووية» revisi 500107 | CC BY-SA 4.0 | ⚠️ Halaman itu juga memuat «شرح وفوائد الحديث» dari penulis yang tidak disebut; muqaddimah An-Nawawi tidak ada. Perlu keputusan. |
+| Kitab At-Tauhid — Syaikh Muhammad bin Abdul Wahhab (w. 1206 H) | – | Kandidat: Wikisource «كتاب التوحيد الذي هو حق الله على العبيد» revisi 391565 | CC BY-SA 4.0 | ⚠️ Paragraf pembuka terduplikasi (kesalahan suntingan di Wikisource); perlu dibersihkan & dicek. |
+
+### Ketentuan CC BY-SA 4.0 (untuk teks dari Wikisource)
+
+- **Atribusi:** sebut Wikisource Arab dan tautan revisinya (kolom `sumber` di JSON;
+  ditampilkan di halaman "Tentang" aplikasi pada Tahap 6).
+- **Tandai perubahan:** kolom `lisensi` di JSON menyebut apa yang diubah
+  (catatan kaki & format wiki dibuang, judul bab tambahan).
+- **Berbagi serupa:** file JSON turunan (`data/kitab/<id>.json`) juga berlisensi CC BY-SA 4.0.
+- Isi asli kitab (matan) karya ulama yang wafat berabad-abad lalu: domain publik.
+
+### Cara konversi
+
+```
+dart run tools/wikisource_ke_json.dart data/sumber/<id>.meta.json
+```
+
+Hasil konversi `ushul-tsalatsah` diperiksa: dari 2.003 kata di Wikisource
+(tanpa catatan kaki), tidak ada yang hilang; satu-satunya tambahan adalah judul bab «مقدمة».
 
 ### Catatan riset (2026-12-16)
 
-**OpenITI** (github.com/OpenITI) — ketiga kitab tersedia:
-- `0700AH/data/0676Nawawi/0676Nawawi.ArbacunaNawawiyya/…Shamela0012836-ara1`
-  (asal: Al-Maktabah Asy-Syamilah no. 12836; edisi Dar al-Minhaj, Beirut, 1430 H/2009 M;
-  catatan OpenITI: dua bagian hilang — paragraf pembuka dan penutup; tanpa harakat).
-- `1225AH/data/1206IbnCabdWahhab/1206IbnCabdWahhab.ThalathatUsul/…` (Shamela 0000239, 0011126, JK006872)
-- `1225AH/data/1206IbnCabdWahhab/1206IbnCabdWahhab.Tawhid/…` (Shamela 0011318, JK006870)
-- ⚠️ **Lisensi tidak tercantum** di repo GitHub maupun di file metadata (.yml) teksnya.
-  Lisensi resmi rilis OpenITI ada di Zenodo (doi:10.5281/zenodo.3082463), yang tidak bisa
-  diakses dari server cloud. Teks asalnya dari Syamilah, yang syarat pemakaiannya juga tidak jelas.
-
-**Wikisource Arab** (ar.wikisource.org) — lisensi jelas CC BY-SA 4.0; belum diperiksa isinya
-karena situsnya diblokir jaringan server cloud.
+**OpenITI** (github.com/OpenITI) — ketiga kitab tersedia (Shamela 0012836; Shamela
+0000239/0011126; Shamela 0011318), tetapi **lisensi tidak tercantum** di repo maupun
+metadata teks. Halaman Zenodo (tempat lisensi resmi) menolak akses dari server cloud.
+Teks asalnya dari Al-Maktabah Asy-Syamilah, yang syarat pemakaiannya tidak jelas.
+→ Tidak dipakai selama ada sumber yang lisensinya jelas.
 
 ## Font
 

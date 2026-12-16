@@ -3,7 +3,7 @@
 Aplikasi Android perpustakaan digital kitab-kitab ulama salaf yang bisa dibaca
 **offline**. Gratis dan non-komersial.
 
-> Status: **Tahap 0** — kerangka aplikasi dan build otomatis. Lihat `CLAUDE.md`.
+> Status: **Tahap 1** — data kitab & pencarian (belum tampil di aplikasi). Lihat `CLAUDE.md`.
 
 ## Cara mengunduh APK (dari HP)
 
@@ -25,4 +25,14 @@ Aplikasi Android perpustakaan digital kitab-kitab ulama salaf yang bisa dibaca
 ## Lisensi
 
 - Kode aplikasi: akan ditentukan (lihat `CLAUDE.md`).
-- Teks kitab dan font: lisensinya dicatat per item di `data/SUMBER.md` (mulai Tahap 1).
+- Teks kitab dan font: lisensinya dicatat per item di `data/SUMBER.md`.
+
+## Menambah kitab baru
+
+Lihat `data/SUMBER.md` bagian "Cara konversi". Ringkasnya:
+1. Simpan teks Wikisource ke `data/sumber/wikisource/<id>.wiki`.
+2. Buat `data/sumber/<id>.meta.json` (contoh: `ushul-tsalatsah.meta.json`).
+3. `dart run tools/wikisource_ke_json.dart data/sumber/<id>.meta.json`
+4. Catat sumber & lisensinya di `data/SUMBER.md`, lalu `dart run tools/build_db.dart`.
+
+Teks kitab dari Wikisource berlisensi CC BY-SA 4.0.
