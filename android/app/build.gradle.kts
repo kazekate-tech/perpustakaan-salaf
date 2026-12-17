@@ -4,6 +4,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Kunci rilis (Tahap 6): dibaca dari variabel lingkungan yang diisi GitHub
+// Actions dari Secrets (KUNCI_RILIS_BASE64 & KUNCI_RILIS_SANDI). Bila tidak ada
+// (mis. build di PC tanpa kunci, atau Secrets belum diisi), APK ditandatangani
+// dengan kunci debug seperti sebelumnya.
+val kunciRilisFile = System.getenv("KUNCI_RILIS_FILE")
+val kunciRilisSandi = System.getenv("KUNCI_RILIS_SANDI")
+val adaKunciRilis = !kunciRilisFile.isNullOrBlank() && !kunciRilisSandi.isNullOrBlank()
+
 android {
     namespace = "org.perpustakaansalaf.perpustakaan_salaf"
     compileSdk = flutter.compileSdkVersion
@@ -29,11 +37,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (adaKunciRilis) {
+            create("rilis") {
+                storeFile = file(kunciRilisFile!!)
+                storePassword = kunciRilisSandi
+                keyAlias = "kitabsalaf"
+                keyPassword = kunciRilisSandi
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (adaKunciRilis) {
+                signingConfigs.getByName("rilis")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

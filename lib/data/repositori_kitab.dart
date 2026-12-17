@@ -40,6 +40,15 @@ class RepositoriKitab {
       .map(_keKitab)
       .toList();
 
+  /// Semua kitab (untuk halaman "Tentang"), urut kategori lalu wafat.
+  List<KitabRingkas> semuaKitab() => _db
+      .select(
+        'SELECT b.* FROM kitab b JOIN kategori k ON k.id = b.kategori_id '
+        'ORDER BY k.urutan, b.wafat_h IS NULL, b.wafat_h, b.judul_ar',
+      )
+      .map(_keKitab)
+      .toList();
+
   KitabRingkas? kitab(String id) {
     final r = _db.select('SELECT * FROM kitab WHERE id = ?', [id]);
     return r.isEmpty ? null : _keKitab(r.first);

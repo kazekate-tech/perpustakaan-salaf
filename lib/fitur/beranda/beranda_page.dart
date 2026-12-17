@@ -9,6 +9,7 @@ import '../daftar_kitab/daftar_kitab_page.dart';
 import '../pembaca/pembaca_page.dart';
 import '../pencarian/pencarian_page.dart';
 import '../tanda/tanda_page.dart';
+import '../tentang/tentang_page.dart';
 
 /// Beranda: judul aplikasi, kartu "Lanjutkan bacaan", dan 6 kategori.
 class BerandaPage extends StatefulWidget {
@@ -37,7 +38,10 @@ class _BerandaPageState extends State<BerandaPage> {
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: _Kepala(onCari: () => _buka(const PencarianPage())),
+            child: _Kepala(
+              onCari: () => _buka(const PencarianPage()),
+              onTentang: () => _buka(const TentangPage()),
+            ),
           ),
           if (lanjut != null)
             SliverPadding(
@@ -104,8 +108,9 @@ BacaanTerakhir? _bacaanTerakhir(Layanan l) {
 }
 
 class _Kepala extends StatelessWidget {
-  const _Kepala({required this.onCari});
+  const _Kepala({required this.onCari, required this.onTentang});
   final VoidCallback onCari;
+  final VoidCallback onTentang;
 
   @override
   Widget build(BuildContext context) {
@@ -117,26 +122,41 @@ class _Kepala extends StatelessWidget {
         16,
         20,
       ),
-      child: Column(
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          TeksArab(
-            'مكتبة كتب السلف',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 34, color: WarnaSalaf.krem),
+          Column(
+            children: [
+              TeksArab(
+                'مكتبة كتب السلف',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 34, color: WarnaSalaf.krem),
+              ),
+              SizedBox(height: 4),
+              Text(
+                'Perpustakaan Kitab Salaf',
+                style: TextStyle(
+                  fontSize: 18,
+                  color: WarnaSalaf.krem,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const PitaOrnamen(),
+              const SizedBox(height: 16),
+              _KotakCari(onTap: onCari),
+            ],
           ),
-          SizedBox(height: 4),
-          Text(
-            'Perpustakaan Kitab Salaf',
-            style: TextStyle(
-              fontSize: 18,
-              color: WarnaSalaf.krem,
-              letterSpacing: 0.5,
+          Positioned(
+            top: -16,
+            right: -8,
+            child: IconButton(
+              key: const Key('buka-tentang'),
+              tooltip: 'Tentang aplikasi',
+              icon: const Icon(Icons.info_outline, color: WarnaSalaf.krem),
+              onPressed: onTentang,
             ),
           ),
-          const SizedBox(height: 16),
-          const PitaOrnamen(),
-          const SizedBox(height: 16),
-          _KotakCari(onTap: onCari),
         ],
       ),
     );

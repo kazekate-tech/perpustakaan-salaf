@@ -38,8 +38,28 @@ jobs:
       - name: Jalankan pengujian
         run: flutter test
 
+      # Kunci rilis dari Secrets repo (Settings → Secrets and variables → Actions):
+      #   KUNCI_RILIS_BASE64 = isi file kunci (base64), KUNCI_RILIS_SANDI = sandinya.
+      # Bila belum diisi, APK memakai kunci debug (tetap bisa dipasang untuk uji).
+      - name: Siapkan kunci rilis
+        env:
+          KUNCI_BASE64: ${{ secrets.KUNCI_RILIS_BASE64 }}
+          KUNCI_SANDI: ${{ secrets.KUNCI_RILIS_SANDI }}
+        run: |
+          if [ -n "$KUNCI_BASE64" ] && [ -n "$KUNCI_SANDI" ]; then
+            echo "$KUNCI_BASE64" | base64 -d > "$RUNNER_TEMP/kunci-rilis.p12"
+            echo "KUNCI_RILIS_FILE=$RUNNER_TEMP/kunci-rilis.p12" >> "$GITHUB_ENV"
+            echo "KUNCI_RILIS_SANDI=$KUNCI_SANDI" >> "$GITHUB_ENV"
+            echo "Memakai kunci rilis."
+          else
+            echo "::warning::Secrets kunci rilis belum diisi — APK ditandatangani kunci debug."
+          fi
+
       - name: Build APK
         run: flutter build apk --release
+
+      - name: Tampilkan sidik jari tanda tangan APK
+        run: keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner|SHA256:" || true
 
       - name: Simpan APK untuk diunduh
         uses: actions/upload-artifact@v4

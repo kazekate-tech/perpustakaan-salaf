@@ -57,6 +57,11 @@ void main() {
     await t.pumpWidget(AplikasiSalaf(bukaLayanan: () async => layanan));
     await t.pumpAndSettle();
     await foto('1-beranda');
+    await t.tap(find.byKey(const Key('buka-tentang')));
+    await t.pumpAndSettle();
+    await foto('13-tentang');
+    await t.pageBack();
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('buka-pencarian')));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('kolom-cari')), 'الطاغوت');

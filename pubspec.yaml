@@ -65,6 +65,8 @@ flutter:
   assets:
     - assets/db/kitab.db
     - assets/db/kitab.versi
+    - assets/fonts/Amiri-OFL.txt
+    - assets/fonts/ScheherazadeNew-OFL.txt
 
   fonts:
     - family: Amiri

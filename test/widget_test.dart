@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:perpustakaan_salaf/core/teks_arab.dart';
 import 'package:perpustakaan_salaf/data/layanan.dart';
+import 'package:perpustakaan_salaf/fitur/tentang/tentang_page.dart';
 import 'package:perpustakaan_salaf/data/repositori_pengguna.dart';
 import 'package:perpustakaan_salaf/main.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -405,6 +408,42 @@ void main() {
       await t.pageBack();
       await t.pumpAndSettle();
       expect(find.text('2 paragraf tersimpan'), findsOneWidget);
+    });
+  });
+
+  group('Tentang', () {
+    testWidgets('Beranda → Tentang: sumber & lisensi tiap kitab tampil', (
+      t,
+    ) async {
+      await bukaAplikasi(t);
+      await t.tap(find.byKey(const Key('buka-tentang')));
+      await t.pumpAndSettle();
+      expect(find.text('Tentang aplikasi'), findsOneWidget);
+      expect(find.byKey(const Key('sumber-kitab-uji')), findsOneWidget);
+      expect(
+        find.text('Sumber: Data uji buatan sendiri', findRichText: true),
+        findsOneWidget,
+      );
+      await t.scrollUntilVisible(
+        find.byKey(const Key('lisensi-lengkap')),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(find.textContaining('SIL Open Font License'), findsOneWidget);
+    });
+
+    test('versiAplikasi sama dengan version di pubspec.yaml', () {
+      final pubspec = File('pubspec.yaml').readAsStringSync();
+      final versi = RegExp(
+        r'^version:\s*([^+\s]+)',
+        multiLine: true,
+      ).firstMatch(pubspec)!.group(1);
+      expect(versiAplikasi, versi);
     });
   });
 }

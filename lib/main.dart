@@ -9,8 +9,10 @@ import 'data/penyiap_database.dart';
 import 'data/repositori_kitab.dart';
 import 'data/repositori_pengguna.dart';
 import 'fitur/beranda/beranda_page.dart';
+import 'fitur/tentang/tentang_page.dart';
 
 void main() {
+  daftarkanLisensiFont();
   runApp(const AplikasiSalaf(bukaLayanan: bukaLayananAsli));
 }
 

@@ -52,3 +52,9 @@ app.*.map.json
 
 # Gambar pratinjau (dibuat ulang kapan saja)
 /test_pratinjau/out/
+
+# Kunci tanda tangan rilis: JANGAN pernah masuk git
+*.jks
+*.p12
+*.keystore
+key.properties

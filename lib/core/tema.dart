@@ -17,6 +17,8 @@ const _appBar = AppBarTheme(
 );
 
 ThemeData temaTerang() => ThemeData(
+  // Huruf Arab di tengah teks biasa (mis. sumber kitab, catatan) memakai Amiri.
+  fontFamilyFallback: const ['Amiri'],
   colorScheme: ColorScheme.fromSeed(
     seedColor: WarnaSalaf.hijauTua,
     primary: WarnaSalaf.hijauTua,
@@ -28,6 +30,8 @@ ThemeData temaTerang() => ThemeData(
 );
 
 ThemeData temaGelap() => ThemeData(
+  // Huruf Arab di tengah teks biasa (mis. sumber kitab, catatan) memakai Amiri.
+  fontFamilyFallback: const ['Amiri'],
   colorScheme: ColorScheme.fromSeed(
     seedColor: WarnaSalaf.hijauTua,
     brightness: Brightness.dark,

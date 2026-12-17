@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:perpustakaan_salaf/core/tema.dart';
 import 'package:perpustakaan_salaf/core/teks_arab.dart';
 
 void main() {
+  group('tema', ujiTema);
+
   testWidgets(
     'TeksArab: RTL, rata kanan, font Amiri, gaya tambahan tetap berlaku',
     (t) async {
@@ -18,4 +21,11 @@ void main() {
       expect(teks.style!.fontSize, 30);
     },
   );
+}
+
+void ujiTema() {
+  test('tema terang & gelap memakai Amiri sebagai huruf cadangan', () {
+    expect(temaTerang().textTheme.bodyMedium!.fontFamilyFallback, ['Amiri']);
+    expect(temaGelap().textTheme.bodyMedium!.fontFamilyFallback, ['Amiri']);
+  });
 }
