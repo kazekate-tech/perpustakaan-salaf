@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:perpustakaan_salaf/core/teks_arab.dart';
+import 'package:perpustakaan_salaf/data/layanan.dart';
 import 'package:perpustakaan_salaf/data/repositori_pengguna.dart';
 import 'package:perpustakaan_salaf/main.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -256,6 +258,153 @@ void main() {
       await t.pumpAndSettle();
       expect(find.textContaining('tanpa harakat'), findsOneWidget);
       expect(find.text('1 hasil'), findsNothing);
+    });
+  });
+
+  group('Tanda & catatan', () {
+    Future<Layanan> bukaBab1Dengan(WidgetTester t) async {
+      final layanan = layananUji();
+      await bukaAplikasi(t, layanan);
+      await _bukaBab1(t);
+      return layanan;
+    }
+
+    Future<void> tekanLama(WidgetTester t, int nomor) async {
+      await t.longPress(find.byKey(Key('paragraf-$nomor')));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('tekan lama → tandai → garis emas, tersimpan; lepas lagi', (
+      t,
+    ) async {
+      final l = await bukaBab1Dengan(t);
+      await tekanLama(t, 2);
+      expect(find.text('Tandai paragraf ini'), findsOneWidget);
+      await t.tap(find.byKey(const Key('aksi-bookmark')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('garis-tanda-2')), findsOneWidget);
+      expect(find.text('Paragraf ditandai'), findsOneWidget);
+      expect(l.pengguna.adaBookmark('kitab-uji', 2), isTrue);
+
+      await tekanLama(t, 2);
+      expect(find.text('Hapus tanda'), findsOneWidget);
+      await t.tap(find.byKey(const Key('aksi-bookmark')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('garis-tanda-2')), findsNothing);
+      expect(l.pengguna.adaBookmark('kitab-uji', 2), isFalse);
+    });
+
+    testWidgets('tulis catatan, ubah lewat ketuk kotak, lalu hapus', (t) async {
+      final l = await bukaBab1Dengan(t);
+      await tekanLama(t, 1);
+      await t.tap(find.byKey(const Key('aksi-catatan')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('kolom-catatan')), 'Hafalkan');
+      await t.tap(find.byKey(const Key('simpan-catatan')));
+      await t.pumpAndSettle();
+      expect(find.text('Hafalkan'), findsOneWidget);
+      expect(l.pengguna.catatan('kitab-uji', 1), 'Hafalkan');
+
+      await t.tap(find.byKey(const Key('catatan-1')));
+      await t.pumpAndSettle();
+      expect(find.text('Ubah catatan'), findsOneWidget);
+      await t.enterText(find.byKey(const Key('kolom-catatan')), 'Sudah hafal');
+      await t.tap(find.byKey(const Key('simpan-catatan')));
+      await t.pumpAndSettle();
+      expect(find.text('Sudah hafal'), findsOneWidget);
+
+      await t.tap(find.byKey(const Key('catatan-1')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('hapus-catatan')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('catatan-1')), findsNothing);
+      expect(l.pengguna.catatan('kitab-uji', 1), isNull);
+    });
+
+    testWidgets('batal menulis catatan: tidak ada yang tersimpan', (t) async {
+      final l = await bukaBab1Dengan(t);
+      await tekanLama(t, 1);
+      await t.tap(find.byKey(const Key('aksi-catatan')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('kolom-catatan')), 'x');
+      await t.tap(find.text('Batal'));
+      await t.pumpAndSettle();
+      expect(l.pengguna.catatan('kitab-uji', 1), isNull);
+    });
+
+    testWidgets('salin teks paragraf', (t) async {
+      String? disalin;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            disalin = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await bukaBab1Dengan(t);
+      await tekanLama(t, 2);
+      await t.tap(find.byKey(const Key('aksi-salin')));
+      await t.pumpAndSettle();
+      expect(disalin, 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ');
+      expect(find.text('Teks disalin'), findsOneWidget);
+    });
+
+    testWidgets('Beranda → Tanda & Catatan: kosong, pesan petunjuk', (t) async {
+      await bukaAplikasi(t);
+      expect(
+        find.text('Tekan lama paragraf saat membaca untuk menandai'),
+        findsOneWidget,
+      );
+      await t.tap(find.byKey(const Key('buka-tanda')));
+      await t.pumpAndSettle();
+      expect(
+        find.textContaining('Belum ada tanda atau catatan'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('daftar: urut terbaru, ketuk → buka paragraf, hapus', (
+      t,
+    ) async {
+      final l = layananUji();
+      l.pengguna.aturBookmark('kitab-uji', 1, true);
+      l.pengguna.simpanCatatan('kitab-uji', 3, 'Penting');
+      l.pengguna.aturBookmark('kitab-lama', 9, true); // kitab sudah tidak ada
+      await bukaAplikasi(t, l);
+      expect(find.text('3 paragraf tersimpan'), findsOneWidget);
+      await t.tap(find.byKey(const Key('buka-tanda')));
+      await t.pumpAndSettle();
+
+      expect(find.text('Penting'), findsOneWidget);
+      expect(find.text('كتاب الاختبار • الباب الثاني'), findsOneWidget);
+      expect(find.text('كتاب الاختبار • الباب الأول'), findsOneWidget);
+      expect(find.textContaining('sudah tidak ada'), findsOneWidget);
+
+      await t.tap(find.text('كتاب الاختبار • الباب الثاني'));
+      await t.pumpAndSettle();
+      expect(find.text('Bab 2 dari 2'), findsOneWidget);
+      expect(find.byKey(const Key('catatan-3')), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+
+      await t.tap(find.byKey(const Key('hapus-tanda-kitab-lama-9')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('konfirmasi-hapus')));
+      await t.pumpAndSettle();
+      expect(find.textContaining('sudah tidak ada'), findsNothing);
+      expect(l.pengguna.jumlahTanda(), 2);
+
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(find.text('2 paragraf tersimpan'), findsOneWidget);
     });
   });
 }

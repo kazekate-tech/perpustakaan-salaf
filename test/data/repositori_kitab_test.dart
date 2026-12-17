@@ -4,6 +4,13 @@ import 'package:perpustakaan_salaf/data/repositori_kitab.dart';
 import '../bantuan_uji.dart';
 
 void main() {
+  test('segmen: teks satu paragraf, null bila tidak ada', () {
+    final repo = RepositoriKitab(databaseUji());
+    expect(repo.segmen('kitab-uji', 3)!.teks, 'الصلاة عماد الدين');
+    expect(repo.segmen('kitab-uji', 99), isNull);
+    expect(repo.segmen('tidak-ada', 1), isNull);
+  });
+
   group('pencarian', ujiPencarian);
 
   late RepositoriKitab repo;

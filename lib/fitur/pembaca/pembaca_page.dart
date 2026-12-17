@@ -1,4 +1,5 @@
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arab_normal.dart';
@@ -8,6 +9,8 @@ import '../../core/teks_arab.dart';
 import '../../data/layanan.dart';
 import '../../data/repositori_kitab.dart';
 import '../../data/repositori_pengguna.dart';
+import '../tanda/kotak_catatan.dart';
+import 'aksi_paragraf.dart';
 import 'lembar_pengaturan.dart';
 
 /// Halaman pembaca: satu bab per layar, bisa pindah bab.
@@ -42,6 +45,8 @@ class _PembacaPageState extends State<PembacaPage> {
   late int _indeks;
   late List<Segmen> _segmen;
   late List<String> _sorot = widget.sorot;
+  Set<int> _bookmark = const {};
+  Map<int, String> _catatan = const {};
   bool _siap = false;
 
   Layanan get _layanan => Layanan.dari(context);
@@ -54,6 +59,7 @@ class _PembacaPageState extends State<PembacaPage> {
     _semuaBab = _layanan.kitab.daftarBab(widget.kitab.id);
     _indeks = _semuaBab.indexWhere((b) => b.id == widget.babId);
     if (_indeks < 0) _indeks = 0;
+    _muatTanda();
     _muatBab(tuju: widget.nomor);
   }
 
@@ -84,6 +90,47 @@ class _PembacaPageState extends State<PembacaPage> {
         _gulir.jumpTo(0);
       }
     });
+  }
+
+  void _muatTanda() {
+    _bookmark = _layanan.pengguna.bookmarkKitab(widget.kitab.id);
+    _catatan = _layanan.pengguna.catatanKitab(widget.kitab.id);
+  }
+
+  void _kabari(String pesan) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(pesan)));
+  }
+
+  Future<void> _aksi(Segmen s) async {
+    final aksi = await pilihAksiParagraf(
+      context,
+      teks: s.teks,
+      bertanda: _bookmark.contains(s.nomor),
+      bercatatan: _catatan.containsKey(s.nomor),
+    );
+    if (!mounted || aksi == null) return;
+    switch (aksi) {
+      case AksiParagraf.bookmark:
+        final pasang = !_bookmark.contains(s.nomor);
+        _layanan.pengguna.aturBookmark(widget.kitab.id, s.nomor, pasang);
+        setState(_muatTanda);
+        _kabari(pasang ? 'Paragraf ditandai' : 'Tanda dihapus');
+      case AksiParagraf.catatan:
+        await _ubahCatatan(s.nomor);
+      case AksiParagraf.salin:
+        await Clipboard.setData(ClipboardData(text: s.teks));
+        if (mounted) _kabari('Teks disalin');
+    }
+  }
+
+  Future<void> _ubahCatatan(int nomor) async {
+    final hasil = await dialogCatatan(context, awal: _catatan[nomor]);
+    if (!mounted || hasil == null) return;
+    _layanan.pengguna.simpanCatatan(widget.kitab.id, nomor, hasil);
+    setState(_muatTanda);
+    _kabari(hasil.trim().isEmpty ? 'Catatan dihapus' : 'Catatan disimpan');
   }
 
   void _pindahBab(int arah) {
@@ -160,14 +207,25 @@ class _PembacaPageState extends State<PembacaPage> {
                     Padding(
                       key: _kunci[s.nomor],
                       padding: const EdgeInsets.only(bottom: 14),
-                      child: TeksArabSorot(
-                        s.teks,
+                      child: _Paragraf(
+                        segmen: s,
+                        gaya: gaya,
                         rentang: _sorot.isEmpty
                             ? const []
                             : cariRentang(s.teks, _sorot),
-                        style: gaya,
+                        bertanda: _bookmark.contains(s.nomor),
+                        catatan: _catatan[s.nomor],
+                        onTekanLama: () => _aksi(s),
+                        onUbahCatatan: () => _ubahCatatan(s.nomor),
                       ),
                     ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tekan lama sebuah paragraf untuk menandai, '
+                    'menulis catatan, atau menyalin.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, color: warnaRedup(context)),
+                  ),
                 ],
               ),
             ),
@@ -218,6 +276,61 @@ class _PembacaPageState extends State<PembacaPage> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Satu paragraf: teks, garis emas bila ditandai, catatan di bawahnya.
+class _Paragraf extends StatelessWidget {
+  const _Paragraf({
+    required this.segmen,
+    required this.gaya,
+    required this.rentang,
+    required this.bertanda,
+    required this.catatan,
+    required this.onTekanLama,
+    required this.onUbahCatatan,
+  });
+
+  final Segmen segmen;
+  final TextStyle gaya;
+  final List<Rentang> rentang;
+  final bool bertanda;
+  final String? catatan;
+  final VoidCallback onTekanLama;
+  final VoidCallback onUbahCatatan;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      key: Key('paragraf-${segmen.nomor}'),
+      behavior: HitTestBehavior.opaque,
+      onLongPress: onTekanLama,
+      child: Container(
+        key: bertanda ? Key('garis-tanda-${segmen.nomor}') : null,
+        padding: bertanda ? const EdgeInsets.only(right: 12) : null,
+        decoration: bertanda
+            ? const BoxDecoration(
+                border: Border(
+                  right: BorderSide(color: WarnaSalaf.emas, width: 4),
+                ),
+              )
+            : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TeksArabSorot(segmen.teks, rentang: rentang, style: gaya),
+            if (catatan != null) ...[
+              const SizedBox(height: 6),
+              KotakCatatan(
+                catatan!,
+                key: Key('catatan-${segmen.nomor}'),
+                onTap: onUbahCatatan,
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

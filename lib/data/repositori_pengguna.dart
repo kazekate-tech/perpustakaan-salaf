@@ -1,10 +1,10 @@
-/// Data milik pengguna di `user.db`: posisi baca dan pengaturan.
-/// (Bookmark & catatan menyusul di Tahap 5 lewat migrasi versi 2.)
+/// Data milik pengguna di `user.db`: posisi baca, pengaturan, tanda
+/// (bookmark), dan catatan pribadi.
 library;
 
 import 'package:sqlite3/sqlite3.dart';
 
-const versiSkemaPengguna = 1;
+const versiSkemaPengguna = 2;
 
 const ukuranHurufMin = 18.0;
 const ukuranHurufMaks = 44.0;
@@ -23,6 +23,21 @@ const _migrasi = [
       kunci TEXT PRIMARY KEY,
       nilai TEXT NOT NULL)''',
   ],
+  // Versi 2 (Tahap 5): tanda & catatan pribadi.
+  [
+    '''CREATE TABLE bookmark (
+      kitab_id TEXT NOT NULL,
+      nomor INTEGER NOT NULL,
+      dibuat INTEGER NOT NULL,
+      PRIMARY KEY (kitab_id, nomor))''',
+    '''CREATE TABLE catatan (
+      kitab_id TEXT NOT NULL,
+      nomor INTEGER NOT NULL,
+      isi TEXT NOT NULL,
+      dibuat INTEGER NOT NULL,
+      diperbarui INTEGER NOT NULL,
+      PRIMARY KEY (kitab_id, nomor))''',
+  ],
 ];
 
 class PosisiBaca {
@@ -30,6 +45,26 @@ class PosisiBaca {
   final String kitabId;
   final int nomor;
   final int diperbarui;
+}
+
+/// Satu paragraf yang ditandai dan/atau diberi catatan.
+class TandaPengguna {
+  const TandaPengguna({
+    required this.kitabId,
+    required this.nomor,
+    required this.bookmark,
+    required this.catatan,
+    required this.waktu,
+  });
+  final String kitabId;
+  final int nomor;
+  final bool bookmark;
+
+  /// null bila tidak ada catatan.
+  final String? catatan;
+
+  /// Waktu terakhir ditandai / catatan diubah.
+  final int waktu;
 }
 
 class Pengaturan {
@@ -133,5 +168,106 @@ class RepositoriPengguna {
       ..execute(['mode_malam', s.modeMalam ? '1' : '0'])
       ..execute(['font', s.font])
       ..close();
+  }
+
+  // ---------- Tanda (bookmark) ----------
+
+  bool adaBookmark(String kitabId, int nomor) => _db.select(
+    'SELECT 1 FROM bookmark WHERE kitab_id = ? AND nomor = ?',
+    [kitabId, nomor],
+  ).isNotEmpty;
+
+  void aturBookmark(String kitabId, int nomor, bool aktif) => aktif
+      ? _db.execute(
+          'INSERT OR IGNORE INTO bookmark (kitab_id, nomor, dibuat) '
+          'VALUES (?,?,?)',
+          [kitabId, nomor, _jam()],
+        )
+      : _db.execute('DELETE FROM bookmark WHERE kitab_id = ? AND nomor = ?', [
+          kitabId,
+          nomor,
+        ]);
+
+  /// Nomor paragraf bertanda di satu kitab.
+  Set<int> bookmarkKitab(String kitabId) => {
+    for (final r in _db.select(
+      'SELECT nomor FROM bookmark WHERE kitab_id = ?',
+      [kitabId],
+    ))
+      r['nomor'] as int,
+  };
+
+  // ---------- Catatan ----------
+
+  String? catatan(String kitabId, int nomor) {
+    final r = _db.select(
+      'SELECT isi FROM catatan WHERE kitab_id = ? AND nomor = ?',
+      [kitabId, nomor],
+    );
+    return r.isEmpty ? null : r.first['isi'] as String;
+  }
+
+  /// Simpan catatan; isi kosong (atau hanya spasi) = hapus catatan.
+  void simpanCatatan(String kitabId, int nomor, String isi) {
+    final bersih = isi.trim();
+    if (bersih.isEmpty) {
+      _db.execute('DELETE FROM catatan WHERE kitab_id = ? AND nomor = ?', [
+        kitabId,
+        nomor,
+      ]);
+      return;
+    }
+    final t = _jam();
+    _db.execute(
+      'INSERT INTO catatan (kitab_id, nomor, isi, dibuat, diperbarui) '
+      'VALUES (?,?,?,?,?) ON CONFLICT(kitab_id, nomor) DO UPDATE SET '
+      'isi = excluded.isi, diperbarui = excluded.diperbarui',
+      [kitabId, nomor, bersih, t, t],
+    );
+  }
+
+  /// Catatan di satu kitab: nomor paragraf → isi.
+  Map<int, String> catatanKitab(String kitabId) => {
+    for (final r in _db.select(
+      'SELECT nomor, isi FROM catatan WHERE kitab_id = ?',
+      [kitabId],
+    ))
+      r['nomor'] as int: r['isi'] as String,
+  };
+
+  // ---------- Gabungan ----------
+
+  /// Semua paragraf bertanda dan/atau bercatatan, terbaru dulu.
+  List<TandaPengguna> semuaTanda() => _db
+      .select('''
+        SELECT u.kitab_id, u.nomor, b.dibuat AS b_waktu, c.isi,
+               c.diperbarui AS c_waktu,
+               MAX(COALESCE(b.dibuat, 0), COALESCE(c.diperbarui, 0)) AS waktu
+        FROM (SELECT kitab_id, nomor FROM bookmark
+              UNION SELECT kitab_id, nomor FROM catatan) u
+        LEFT JOIN bookmark b ON b.kitab_id = u.kitab_id AND b.nomor = u.nomor
+        LEFT JOIN catatan c ON c.kitab_id = u.kitab_id AND c.nomor = u.nomor
+        ORDER BY waktu DESC, u.kitab_id, u.nomor''')
+      .map(
+        (r) => TandaPengguna(
+          kitabId: r['kitab_id'] as String,
+          nomor: r['nomor'] as int,
+          bookmark: r['b_waktu'] != null,
+          catatan: r['isi'] as String?,
+          waktu: r['waktu'] as int,
+        ),
+      )
+      .toList();
+
+  int jumlahTanda() =>
+      _db.select('''
+        SELECT COUNT(*) AS n FROM (SELECT kitab_id, nomor FROM bookmark
+          UNION SELECT kitab_id, nomor FROM catatan)''').first['n']
+          as int;
+
+  /// Hapus tanda DAN catatan satu paragraf.
+  void hapusTanda(String kitabId, int nomor) {
+    aturBookmark(kitabId, nomor, false);
+    simpanCatatan(kitabId, nomor, '');
   }
 }

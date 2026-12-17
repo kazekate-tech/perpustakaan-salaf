@@ -8,6 +8,7 @@ import '../../data/repositori_kitab.dart';
 import '../daftar_kitab/daftar_kitab_page.dart';
 import '../pembaca/pembaca_page.dart';
 import '../pencarian/pencarian_page.dart';
+import '../tanda/tanda_page.dart';
 
 /// Beranda: judul aplikasi, kartu "Lanjutkan bacaan", dan 6 kategori.
 class BerandaPage extends StatefulWidget {
@@ -31,6 +32,7 @@ class _BerandaPageState extends State<BerandaPage> {
     final layanan = Layanan.dari(context);
     final kategori = layanan.kitab.daftarKategori();
     final lanjut = _bacaanTerakhir(layanan);
+    final jumlahTanda = layanan.pengguna.jumlahTanda();
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -53,6 +55,15 @@ class _BerandaPageState extends State<BerandaPage> {
                 ),
               ),
             ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(16, lanjut == null ? 16 : 12, 16, 0),
+            sliver: SliverToBoxAdapter(
+              child: _KartuTanda(
+                jumlah: jumlahTanda,
+                onTap: () => _buka(const TandaPage()),
+              ),
+            ),
+          ),
           SliverPadding(
             padding: const EdgeInsets.all(16),
             sliver: SliverGrid.count(
@@ -214,6 +225,40 @@ class _KartuLanjutkan extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Pintu ke halaman "Tanda & Catatan".
+class _KartuTanda extends StatelessWidget {
+  const _KartuTanda({required this.jumlah, required this.onTap});
+  final int jumlah;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      key: const Key('buka-tanda'),
+      color: warnaKartu(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: WarnaSalaf.emas.withValues(alpha: 0.6)),
+      ),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        onTap: onTap,
+        leading: Icon(Icons.bookmarks_outlined, color: warnaAksen(context)),
+        title: const Text(
+          'Tanda & Catatan',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          jumlah > 0
+              ? '$jumlah paragraf tersimpan'
+              : 'Tekan lama paragraf saat membaca untuk menandai',
+        ),
+        trailing: const Icon(Icons.chevron_right),
       ),
     );
   }

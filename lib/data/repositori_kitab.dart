@@ -72,6 +72,17 @@ class RepositoriKitab {
       )
       .toList();
 
+  /// Teks paragraf bernomor [nomor]; null bila tidak ada.
+  Segmen? segmen(String kitabId, int nomor) {
+    final r = _db.select(
+      'SELECT nomor, teks_asli FROM segmen WHERE kitab_id = ? AND nomor = ?',
+      [kitabId, nomor],
+    );
+    return r.isEmpty
+        ? null
+        : Segmen(nomor: nomor, teks: r.first['teks_asli'] as String);
+  }
+
   /// Bab yang memuat segmen bernomor [nomor]; null bila tidak ada.
   Bab? babDenganNomor(String kitabId, int nomor) {
     final r = _db.select(

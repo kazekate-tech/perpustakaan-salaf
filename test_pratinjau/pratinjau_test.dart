@@ -78,6 +78,23 @@ void main() {
     await t.tap(find.text('الأصل الأول'));
     await t.pumpAndSettle();
     await foto('4-pembaca');
+    await t.longPress(find.byKey(const Key('paragraf-22')));
+    await t.pumpAndSettle();
+    await foto('10-aksi-paragraf');
+    await t.tap(find.byKey(const Key('aksi-bookmark')));
+    await t.pumpAndSettle();
+    await t.longPress(find.byKey(const Key('paragraf-21')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('aksi-catatan')));
+    await t.pumpAndSettle();
+    await t.enterText(
+      find.byKey(const Key('kolom-catatan')),
+      'Hafalkan tiga pertanyaan ini bersama anak-anak.',
+    );
+    await t.tap(find.byKey(const Key('simpan-catatan')));
+    await t.pump(const Duration(seconds: 5)); // tunggu snackbar hilang
+    await t.pumpAndSettle();
+    await foto('11-pembaca-tanda');
     // Periksa: setelah digeser, posisi baca ikut tersimpan (bukan paragraf 1).
     await t.drag(find.byType(SingleChildScrollView), const Offset(0, -1500));
     await t.pumpAndSettle();
@@ -102,5 +119,8 @@ void main() {
     await t.pageBack();
     await t.pumpAndSettle();
     await foto('7-beranda-malam-lanjutkan');
+    await t.tap(find.byKey(const Key('buka-tanda')));
+    await t.pumpAndSettle();
+    await foto('12-tanda-catatan-malam');
   });
 }

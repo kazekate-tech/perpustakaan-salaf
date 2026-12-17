@@ -37,6 +37,8 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | Pencarian: kata kunci dinormalkan, dipecah per kata; kata ≥ 3 huruf → frasa FTS5 (AND), kata < 3 huruf → `instr()`; batas 200 hasil | Trigram tidak bisa < 3 huruf; kata pendek tetap bisa menyaring |
 | Penanda kata (sorot) dihitung di Dart: `petakanPolos` memetakan teks polos ke huruf di teks asli (`cariRentang`, `buatCuplikan` di arab_normal.dart) | Kata ditandai tepat di teks berharakat; diuji cocok dengan `teks_polos` semua kitab |
 | Pencarian langsung saat mengetik (tanpa jeda) | FTS cepat; mudah diuji |
+| Tanda (tabel `bookmark`) & catatan (tabel `catatan`) terpisah, satu per paragraf, di user.db versi 2 | Menghapus tanda tidak menghapus catatan; catatan kosong = hapus |
+| Pembaca: tekan lama paragraf → lembar aksi (tandai, catatan, salin); paragraf bertanda bergaris emas di kanan | Satu gerakan untuk semua aksi paragraf |
 | kitab.db disalin dari aset ke folder aplikasi hanya bila `assets/db/kitab.versi` (SHA1, dibuat build_db) berubah | Cepat saat dibuka; otomatis diperbarui saat APK baru dipasang |
 | Tes widget memakai data uji lewat `test/bantuan_uji.dart` (`bukaAplikasi`, `layananUji`) | Tanpa paket state management |
 | Pratinjau layar: `flutter test --update-goldens test_pratinjau` → PNG di `test_pratinjau/out/` | Pemilik memakai iPhone, tidak bisa memasang APK; gambar ini dikirim sebagai pratinjau |
@@ -61,8 +63,8 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 lib/main.dart              akar aplikasi (AplikasiSalaf)
 lib/core/                  tema & warna, arab_normal.dart (penyeragam teks Arab)
 lib/data/                  kitab_data.dart (format JSON + validasi), impor_kitab.dart (skema + impor)
-lib/fitur/<fitur>/         satu folder per layar: beranda, daftar_kitab, daftar_isi, pembaca, pencarian
-lib/data/repositori_kitab.dart  query kitab.db; repositori_pengguna.dart  user.db (posisi, pengaturan)
+lib/fitur/<fitur>/         satu folder per layar: beranda, daftar_kitab, daftar_isi, pembaca, pencarian, tanda
+lib/data/repositori_kitab.dart  query kitab.db; repositori_pengguna.dart  user.db (posisi, pengaturan, tanda, catatan)
 lib/data/layanan.dart      Layanan + PengaturanBaca; penyiap_database.dart  salin aset → folder aplikasi
 assets/fonts/              Amiri + teks lisensi OFL
 test_pratinjau/            pembuat gambar pratinjau layar (tidak dijalankan CI)
@@ -106,4 +108,9 @@ flutter build apk --release
   ketuk hasil → langsung ke paragrafnya. 99 tes lulus.
 - Pemilik **menyetujui** usulan Tahap 6: Al-Arba'un hanya matan (syarah dibuang),
   Kitab At-Tauhid paragraf ganda dibuang.
-- Berikutnya: **Tahap 5** — bookmark & catatan pribadi (migrasi user.db v2).
+- **Tahap 5 — selesai.** Tanda (bookmark) & catatan pribadi per paragraf (tekan lama),
+  salin teks, halaman "Tanda & Catatan" dari Beranda (ketuk → buka paragraf, hapus dengan
+  konfirmasi). user.db migrasi ke versi 2 (data lama aman, diuji). 111 tes lulus.
+- Berikutnya: **Tahap 6** — Al-Arba'un (matan saja) & Kitab At-Tauhid (paragraf ganda
+  dibuang) dari Wikisource, ikon aplikasi, halaman "Tentang" (sumber & lisensi),
+  kunci rilis sendiri.
