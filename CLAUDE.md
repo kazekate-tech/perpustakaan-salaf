@@ -46,7 +46,10 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | Sumber teks utama: **Wikisource Arab** (CC BY-SA 4.0); OpenITI tidak dipakai | Lisensi OpenITI tidak tercantum & tak bisa diverifikasi; Wikisource jelas |
 | Cara menambah kitab: simpan wikitext di `data/sumber/wikisource/`, buat `<id>.meta.json`, jalankan `tools/wikisource_ke_json.dart`, catat di SUMBER.md | Bisa diulang & diperiksa |
 | Jaringan cloud: environment `perpustakaan-salaf` mengizinkan ar.wikisource.org & zenodo.org | Zenodo sendiri memblokir server cloud |
-| APK rilis sementara ditandatangani kunci debug | Kunci rilis sendiri dibuat di Tahap 6 (setelah itu APK lama perlu di-uninstall sekali) |
+| Kunci rilis: Gradle membaca env `KUNCI_RILIS_FILE` & `KUNCI_RILIS_SANDI` (alias `kitabsalaf`, PKCS12); workflow mengisinya dari Secrets `KUNCI_RILIS_BASE64` & `KUNCI_RILIS_SANDI`; tanpa Secrets → kunci debug | Kunci tidak pernah masuk git; build PC/PR tetap jalan. Panduan: `docs/PANDUAN-KUNCI-RILIS.md` |
+| Konverter Wikisource: `buang_bagian` (regex judul) & `buang_baris` (nomor baris + awal teks yang harus cocok) | Perbaikan sumber tercatat & bisa diulang; gagal bila file sumber berubah |
+| Ikon dibuat lewat golden test (`test_pratinjau/ikon_test.dart`) lalu `python3 tools/buat_ikon.py` | Kaligrafi «كتب» dibentuk benar oleh Flutter + Amiri |
+| Amiri jadi `fontFamilyFallback` tema | Teks Arab di tengah teks Indonesia (sumber, catatan) tampil rapi |
 | applicationId `org.perpustakaansalaf.perpustakaan_salaf`, label "Kitab Salaf" | — |
 
 ## Aturan konten (wajib)
@@ -63,7 +66,7 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 lib/main.dart              akar aplikasi (AplikasiSalaf)
 lib/core/                  tema & warna, arab_normal.dart (penyeragam teks Arab)
 lib/data/                  kitab_data.dart (format JSON + validasi), impor_kitab.dart (skema + impor)
-lib/fitur/<fitur>/         satu folder per layar: beranda, daftar_kitab, daftar_isi, pembaca, pencarian, tanda
+lib/fitur/<fitur>/         satu folder per layar: beranda, daftar_kitab, daftar_isi, pembaca, pencarian, tanda, tentang
 lib/data/repositori_kitab.dart  query kitab.db; repositori_pengguna.dart  user.db (posisi, pengaturan, tanda, catatan)
 lib/data/layanan.dart      Layanan + PengaturanBaca; penyiap_database.dart  salin aset → folder aplikasi
 assets/fonts/              Amiri + teks lisensi OFL
@@ -111,6 +114,9 @@ flutter build apk --release
 - **Tahap 5 — selesai.** Tanda (bookmark) & catatan pribadi per paragraf (tekan lama),
   salin teks, halaman "Tanda & Catatan" dari Beranda (ketuk → buka paragraf, hapus dengan
   konfirmasi). user.db migrasi ke versi 2 (data lama aman, diuji). 111 tes lulus.
-- Berikutnya: **Tahap 6** — Al-Arba'un (matan saja) & Kitab At-Tauhid (paragraf ganda
-  dibuang) dari Wikisource, ikon aplikasi, halaman "Tentang" (sumber & lisensi),
-  kunci rilis sendiri.
+- **Tahap 6 — selesai (menunggu Secrets).** 3 kitab: Al-Ushul Ats-Tsalatsah, Kitab At-Tauhid
+  (66 bab), Al-Arba'in An-Nawawiyah (42 hadits, matan). Halaman Tentang, ikon bintang
+  delapan + «كتب», latar pembuka hijau, kunci rilis siap (pemilik perlu mengisi 2 Secrets
+  di GitHub; sampai itu APK masih kunci debug). 119 tes lulus.
+- Ide berikutnya (belum disetujui): kitab tambahan, ekspor/cadangan tanda & catatan,
+  rilis Play Store / F-Droid, serial video edukasi.
