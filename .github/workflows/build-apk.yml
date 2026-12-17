@@ -50,7 +50,7 @@ jobs:
             echo "$KUNCI_BASE64" | base64 -d > "$RUNNER_TEMP/kunci-rilis.p12"
             echo "KUNCI_RILIS_FILE=$RUNNER_TEMP/kunci-rilis.p12" >> "$GITHUB_ENV"
             echo "KUNCI_RILIS_SANDI=$KUNCI_SANDI" >> "$GITHUB_ENV"
-            echo "Memakai kunci rilis."
+            echo "::notice title=Kunci::Memakai kunci rilis."
           else
             echo "::warning::Secrets kunci rilis belum diisi — APK ditandatangani kunci debug."
           fi
@@ -59,7 +59,9 @@ jobs:
         run: flutter build apk --release
 
       - name: Tampilkan sidik jari tanda tangan APK
-        run: keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner|SHA256:" || true
+        run: |
+          SIDIK=$(keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -m1 "SHA256:" | xargs)
+          echo "::notice title=Sidik jari APK::$SIDIK"
 
       - name: Simpan APK untuk diunduh
         uses: actions/upload-artifact@v4
