@@ -114,9 +114,10 @@ flutter build apk --release
 - **Tahap 5 — selesai.** Tanda (bookmark) & catatan pribadi per paragraf (tekan lama),
   salin teks, halaman "Tanda & Catatan" dari Beranda (ketuk → buka paragraf, hapus dengan
   konfirmasi). user.db migrasi ke versi 2 (data lama aman, diuji). 111 tes lulus.
-- **Tahap 6 — selesai (menunggu Secrets).** 3 kitab: Al-Ushul Ats-Tsalatsah, Kitab At-Tauhid
+- **Tahap 6 — selesai.** 3 kitab: Al-Ushul Ats-Tsalatsah, Kitab At-Tauhid
   (66 bab), Al-Arba'in An-Nawawiyah (42 hadits, matan). Halaman Tentang, ikon bintang
-  delapan + «كتب», latar pembuka hijau, kunci rilis siap (pemilik perlu mengisi 2 Secrets
-  di GitHub; sampai itu APK masih kunci debug). 119 tes lulus.
+  delapan + «كتب», latar pembuka hijau, kunci rilis aktif (Secrets sudah diisi 2026-12-17;
+  sidik jari SHA-256 sertifikat: `ed58b743…6980eb`, dilaporkan tiap build sebagai catatan).
+  119 tes lulus.
 - Ide berikutnya (belum disetujui): kitab tambahan, ekspor/cadangan tanda & catatan,
   rilis Play Store / F-Droid, serial video edukasi.

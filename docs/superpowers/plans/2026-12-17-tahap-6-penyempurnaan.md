@@ -7,4 +7,4 @@
 - [x] Ikon: dibuat lewat `test_pratinjau/ikon_test.dart` → `tools/buat_ikon.py` (biasa + adaptif)
 - [x] Kunci rilis: Gradle baca `KUNCI_RILIS_FILE`/`KUNCI_RILIS_SANDI`; workflow mengisi dari Secrets;
       tanpa Secrets → kunci debug. Panduan: `docs/PANDUAN-KUNCI-RILIS.md`
-- [ ] Pemilik memasukkan Secrets di GitHub (langkah manual)
+- [x] Pemilik memasukkan Secrets di GitHub (langkah manual)
