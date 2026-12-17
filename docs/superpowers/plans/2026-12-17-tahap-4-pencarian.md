@@ -17,10 +17,10 @@ ketuk hasil → langsung ke paragrafnya di halaman baca.
 - Pembaca menerima `sorot` (kata polos) → kata ditandai emas di bab yang dibuka.
 
 ## Langkah
-- [ ] `sorot_arab.dart` + uji (rentang, harakat, varian alif, banyak kata, cuplikan)
-- [ ] `RepositoriKitab.cari()` + uji (harakat, potongan kata, kata pendek, tanda kutip, urutan, batas)
-- [ ] Widget `TeksArabSorot`
-- [ ] `PencarianPage` + tombol cari di Beranda
-- [ ] Pembaca: parameter `sorot`
-- [ ] Uji widget alur cari → baca
-- [ ] Uji data nyata, pratinjau, CLAUDE.md, README, CI hijau
+- [x] `sorot_arab.dart` + uji (rentang, harakat, varian alif, banyak kata, cuplikan)
+- [x] `RepositoriKitab.cari()` + uji (harakat, potongan kata, kata pendek, tanda kutip, urutan, batas)
+- [x] Widget `TeksArabSorot`
+- [x] `PencarianPage` + tombol cari di Beranda
+- [x] Pembaca: parameter `sorot`
+- [x] Uji widget alur cari → baca
+- [x] Uji data nyata, pratinjau, CLAUDE.md, README, CI hijau
