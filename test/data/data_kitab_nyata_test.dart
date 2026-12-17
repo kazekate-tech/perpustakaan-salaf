@@ -71,4 +71,44 @@ void main() {
       expect(cariRentang(h.teks, polos.kata), isNotEmpty, reason: h.teks);
     }
   });
+
+  test('Al-Arba\'in: 42 hadits, tanpa syarah', () {
+    final bab = db.select(
+      "SELECT judul FROM bab WHERE kitab_id = 'arbain-nawawiyah' ORDER BY urutan",
+    );
+    expect(bab, hasLength(42));
+    expect(bab.first['judul'], 'الحديث الأول');
+    expect(bab.last['judul'], 'الحديث الثاني والأربعون');
+    expect(
+      db.select(
+        "SELECT 1 FROM segmen WHERE kitab_id = 'arbain-nawawiyah' "
+        "AND teks_polos LIKE '%قوله ﷺ%'",
+      ),
+      isEmpty,
+      reason: 'kalimat khas syarah tidak boleh ikut',
+    );
+  });
+
+  test('Kitab At-Tauhid: paragraf pembuka tidak lagi dobel', () {
+    final n = db
+        .select(
+          "SELECT COUNT(*) n FROM segmen WHERE kitab_id = 'kitab-tauhid' "
+          "AND teks_polos LIKE 'وعن معاذ بن جبل رضي الله عنه قال: كنت رديف%'",
+        )
+        .first['n'];
+    expect(n, 1);
+    final judul = db.select(
+      "SELECT judul FROM bab WHERE kitab_id = 'kitab-tauhid' ORDER BY urutan",
+    );
+    expect(judul, hasLength(66));
+    expect(judul.first['judul'], 'كتاب التوحيد');
+  });
+
+  test(
+    'pencarian lintas kitab: "إنما الأعمال بالنيات" ketemu di Al-Arba\'in',
+    () {
+      final h = RepositoriKitab(db).cari('إنما الأعمال بالنيات');
+      expect(h.hasil.map((e) => e.kitab.id), contains('arbain-nawawiyah'));
+    },
+  );
 }

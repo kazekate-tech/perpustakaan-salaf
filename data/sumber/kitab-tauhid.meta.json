@@ -1,0 +1,29 @@
+{
+  "_konversi": {
+    "dari": "wikisource",
+    "file": "wikisource/kitab-tauhid.wiki",
+    "judul_pembuka": "كتاب التوحيد",
+    "buang_baris": [
+      {
+        "baris": 15,
+        "awal": "قال ابن مسعود رضي الله عنه",
+        "alasan": "Duplikat baris 29 (salah tempat, sebelum ayat-ayat pembuka)."
+      },
+      {
+        "baris": 17,
+        "awal": "وعن معاذ بن جبل رضي الله عنه",
+        "alasan": "Duplikat persis baris 31 (salah tempat)."
+      }
+    ]
+  },
+  "id": "kitab-tauhid",
+  "kategori": "aqidah",
+  "judul_ar": "كتاب التوحيد الذي هو حق الله على العبيد",
+  "judul_id": "Kitab At-Tauhid",
+  "penulis_ar": "محمد بن عبد الوهاب",
+  "penulis_id": "Syaikh Muhammad bin Abdul Wahhab",
+  "wafat_h": 1206,
+  "wafat_m": 1792,
+  "sumber": "Wikisource Arab, halaman «كتاب التوحيد الذي هو حق الله على العبيد», revisi 391565 (1 Februari 2022): https://ar.wikisource.org/w/index.php?oldid=391565",
+  "lisensi": "CC BY-SA 4.0 (teks Wikisource oleh para kontributornya; matan aslinya domain publik). Diubah: dua paragraf pembuka yang tercetak dobel (salah tempat) dibuang, format wiki dibuang, judul bab «كتاب التوحيد» untuk bagian pembuka."
+}

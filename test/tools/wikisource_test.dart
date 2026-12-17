@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tools/src/wikisource.dart';
 
 void main() {
+  group('buangBaris', ujiBuangBaris);
+
   group('uraiWikitext', () {
     test('judul bagian (=== ... ===) memulai bab baru; teks sebelumnya jadi bab pembuka', () {
       const wiki = '''
@@ -107,4 +109,18 @@ void main() {
       expect(h.bab.map((b) => b.judul), ['باب']);
     });
   });
+}
+
+void ujiBuangBaris() {
+  test('buangBaris membuang baris yang awalnya cocok', () {
+    expect(buangBaris('a1\nb2\nc3\nd4', {2: 'b', 4: 'd'}), 'a1\nc3');
+  });
+
+  test(
+    'buangBaris menolak bila awal teks tidak cocok atau baris tidak ada',
+    () {
+      expect(() => buangBaris('a1\nb2', {2: 'x'}), throwsArgumentError);
+      expect(() => buangBaris('a1\nb2', {5: 'a'}), throwsArgumentError);
+    },
+  );
 }

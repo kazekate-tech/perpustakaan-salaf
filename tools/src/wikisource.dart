@@ -119,3 +119,27 @@ String _bersihkanBaris(String baris) => baris
     .replaceAll(_tagHtml, '')
     .replaceAll(_spasi, ' ')
     .trim();
+
+/// Membuang baris tertentu dari wikitext mentah (mis. paragraf yang
+/// terduplikasi karena kesalahan suntingan di Wikisource).
+///
+/// [buang]: nomor baris (mulai 1) → awal teks baris itu. Bila awal teksnya
+/// tidak cocok (file sumber berubah), dilempar [ArgumentError] supaya tidak
+/// salah membuang.
+String buangBaris(String wiki, Map<int, String> buang) {
+  final baris = wiki.split('\n');
+  for (final MapEntry(key: nomor, value: awal) in buang.entries) {
+    if (nomor < 1 || nomor > baris.length) {
+      throw ArgumentError('Baris $nomor tidak ada di sumber');
+    }
+    if (!baris[nomor - 1].trimLeft().startsWith(awal)) {
+      throw ArgumentError(
+        'Baris $nomor tidak diawali «$awal» — file sumber berubah?',
+      );
+    }
+  }
+  return [
+    for (var i = 0; i < baris.length; i++)
+      if (!buang.containsKey(i + 1)) baris[i],
+  ].join('\n');
+}

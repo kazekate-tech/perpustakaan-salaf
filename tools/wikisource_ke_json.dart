@@ -4,7 +4,8 @@
 //   dart run tools/wikisource_ke_json.dart data/sumber/<id>.meta.json
 //
 // File .meta.json berisi semua kolom kitab (kecuali "bab") ditambah bagian
-// "_konversi": { "file": "...wiki", "judul_pembuka": "...", "buang_bagian": "regex" }.
+// "_konversi": { "file": "...wiki", "judul_pembuka": "...", "buang_bagian": "regex",
+//                 "buang_baris": [{"baris": 15, "awal": "teks awal baris", "alasan": "..."}] }.
 // Hasilnya ditulis ke data/kitab/<id>.json.
 import 'dart:convert';
 import 'dart:io';
@@ -24,9 +25,16 @@ void main(List<String> args) {
   final fileMeta = File(args[0]);
   final meta = jsonDecode(fileMeta.readAsStringSync()) as Map<String, dynamic>;
   final konversi = meta.remove('_konversi') as Map<String, dynamic>;
-  final wiki = File('${fileMeta.parent.path}/${konversi['file']}')
+  var wiki = File('${fileMeta.parent.path}/${konversi['file']}')
       .readAsStringSync();
   final buang = konversi['buang_bagian'] as String?;
+  final buangB = (konversi['buang_baris'] as List?) ?? const [];
+  if (buangB.isNotEmpty) {
+    wiki = buangBaris(wiki, {
+      for (final b in buangB.cast<Map<String, dynamic>>())
+        b['baris'] as int: b['awal'] as String,
+    });
+  }
 
   final hasil = uraiWikitext(
     wiki,
