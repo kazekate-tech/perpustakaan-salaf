@@ -57,6 +57,18 @@ void main() {
     await t.pumpWidget(AplikasiSalaf(bukaLayanan: () async => layanan));
     await t.pumpAndSettle();
     await foto('1-beranda');
+    await t.tap(find.byKey(const Key('buka-pencarian')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('kolom-cari')), 'الطاغوت');
+    await t.pumpAndSettle();
+    await foto('8-pencarian');
+    await t.tap(find.byType(InkWell).at(1));
+    await t.pumpAndSettle();
+    await foto('9-pembaca-sorot');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
     await t.tap(find.text('Aqidah'));
     await t.pumpAndSettle();
     await foto('2-daftar-kitab');

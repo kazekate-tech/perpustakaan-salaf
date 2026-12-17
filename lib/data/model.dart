@@ -56,6 +56,45 @@ class Segmen {
   final String teks;
 }
 
+/// Satu paragraf yang cocok dengan kata kunci pencarian.
+class HasilCari {
+  const HasilCari({
+    required this.kitab,
+    required this.babId,
+    required this.babJudul,
+    required this.nomor,
+    required this.teks,
+  });
+  final KitabRingkas kitab;
+  final int babId;
+  final String babJudul;
+  final int nomor;
+
+  /// Teks asli (berharakat) paragraf tersebut.
+  final String teks;
+}
+
+class HasilPencarian {
+  const HasilPencarian({
+    required this.kata,
+    required this.hasil,
+    required this.terpotong,
+  });
+
+  /// Kosong (belum mengetik / kurang dari 3 huruf).
+  static const kosong = HasilPencarian(kata: [], hasil: [], terpotong: false);
+
+  /// Kata kunci yang sudah dinormalkan, untuk menandai (sorot) hasil.
+  final List<String> kata;
+  final List<HasilCari> hasil;
+
+  /// true bila hasil sebenarnya lebih banyak dari batas yang ditampilkan.
+  final bool terpotong;
+
+  /// true bila kata kunci terlalu pendek untuk dicari.
+  bool get terlaluPendek => kata.isEmpty;
+}
+
 /// "w. 676 H / 1277 M"; bagian yang kosong tidak ditampilkan.
 String teksWafat(int? hijri, int? masehi) {
   final bagian = [

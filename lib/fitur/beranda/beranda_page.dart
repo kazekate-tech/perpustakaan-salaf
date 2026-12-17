@@ -7,6 +7,7 @@ import '../../data/layanan.dart';
 import '../../data/repositori_kitab.dart';
 import '../daftar_kitab/daftar_kitab_page.dart';
 import '../pembaca/pembaca_page.dart';
+import '../pencarian/pencarian_page.dart';
 
 /// Beranda: judul aplikasi, kartu "Lanjutkan bacaan", dan 6 kategori.
 class BerandaPage extends StatefulWidget {
@@ -33,7 +34,9 @@ class _BerandaPageState extends State<BerandaPage> {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          const SliverToBoxAdapter(child: _Kepala()),
+          SliverToBoxAdapter(
+            child: _Kepala(onCari: () => _buka(const PencarianPage())),
+          ),
           if (lanjut != null)
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -90,7 +93,8 @@ BacaanTerakhir? _bacaanTerakhir(Layanan l) {
 }
 
 class _Kepala extends StatelessWidget {
-  const _Kepala();
+  const _Kepala({required this.onCari});
+  final VoidCallback onCari;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +106,7 @@ class _Kepala extends StatelessWidget {
         16,
         20,
       ),
-      child: const Column(
+      child: Column(
         children: [
           TeksArab(
             'مكتبة كتب السلف',
@@ -118,9 +122,46 @@ class _Kepala extends StatelessWidget {
               letterSpacing: 0.5,
             ),
           ),
-          SizedBox(height: 16),
-          PitaOrnamen(),
+          const SizedBox(height: 16),
+          const PitaOrnamen(),
+          const SizedBox(height: 16),
+          _KotakCari(onTap: onCari),
         ],
+      ),
+    );
+  }
+}
+
+/// Kotak "Cari" di Beranda; diketuk → halaman pencarian.
+class _KotakCari extends StatelessWidget {
+  const _KotakCari({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      key: const Key('buka-pencarian'),
+      color: WarnaSalaf.krem,
+      borderRadius: BorderRadius.circular(28),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: onTap,
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Icon(Icons.search, color: WarnaSalaf.hijauTua),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Cari teks Arab di semua kitab…',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: WarnaSalaf.hijauTua, fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

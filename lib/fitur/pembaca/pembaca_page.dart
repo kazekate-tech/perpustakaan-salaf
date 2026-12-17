@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arab_normal.dart';
 import '../../core/ornamen.dart';
 import '../../core/tema.dart';
 import '../../core/teks_arab.dart';
@@ -17,6 +18,7 @@ class PembacaPage extends StatefulWidget {
     required this.kitab,
     required this.babId,
     this.nomor,
+    this.sorot = const [],
   });
 
   final KitabRingkas kitab;
@@ -24,6 +26,10 @@ class PembacaPage extends StatefulWidget {
 
   /// Paragraf yang dituju saat dibuka (untuk "lanjutkan bacaan").
   final int? nomor;
+
+  /// Kata (sudah dinormalkan) yang ditandai di bab yang dibuka,
+  /// mis. dari halaman pencarian.
+  final List<String> sorot;
 
   @override
   State<PembacaPage> createState() => _PembacaPageState();
@@ -35,6 +41,7 @@ class _PembacaPageState extends State<PembacaPage> {
   late List<Bab> _semuaBab;
   late int _indeks;
   late List<Segmen> _segmen;
+  late List<String> _sorot = widget.sorot;
   bool _siap = false;
 
   Layanan get _layanan => Layanan.dari(context);
@@ -82,6 +89,7 @@ class _PembacaPageState extends State<PembacaPage> {
   void _pindahBab(int arah) {
     setState(() {
       _indeks += arah;
+      _sorot = const [];
       _muatBab();
     });
   }
@@ -152,7 +160,13 @@ class _PembacaPageState extends State<PembacaPage> {
                     Padding(
                       key: _kunci[s.nomor],
                       padding: const EdgeInsets.only(bottom: 14),
-                      child: TeksArab(s.teks, style: gaya),
+                      child: TeksArabSorot(
+                        s.teks,
+                        rentang: _sorot.isEmpty
+                            ? const []
+                            : cariRentang(s.teks, _sorot),
+                        style: gaya,
+                      ),
                     ),
                 ],
               ),

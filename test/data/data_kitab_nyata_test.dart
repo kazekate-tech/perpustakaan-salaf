@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:perpustakaan_salaf/core/arab_normal.dart';
 import 'package:perpustakaan_salaf/data/impor_kitab.dart';
+import 'package:perpustakaan_salaf/data/repositori_kitab.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -53,5 +54,21 @@ void main() {
     final polos = jumlahHasil('الطاغوت');
     expect(polos, greaterThan(0));
     expect(jumlahHasil('الطَّاغُوتِ'), polos);
+  });
+
+  test('penanda kata: peta polos cocok dengan teks_polos di database', () {
+    for (final r in db.select('SELECT teks_asli, teks_polos FROM segmen')) {
+      expect(petakanPolos(r['teks_asli'] as String).polos, r['teks_polos']);
+    }
+  });
+
+  test('pencarian aplikasi di kitab nyata: harakat tidak berpengaruh', () {
+    final repo = RepositoriKitab(db);
+    final polos = repo.cari('الطاغوت');
+    expect(polos.hasil, isNotEmpty);
+    expect(repo.cari('الطَّاغُوتِ').hasil.length, polos.hasil.length);
+    for (final h in polos.hasil) {
+      expect(cariRentang(h.teks, polos.kata), isNotEmpty, reason: h.teks);
+    }
   });
 }

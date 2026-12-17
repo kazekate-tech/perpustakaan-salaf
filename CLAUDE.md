@@ -34,6 +34,9 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | `Layanan.dari(context)` (InheritedWidget) memberi kitab, pengguna, pengaturan ke semua layar | Tidak perlu meneruskan repositori lewat konstruktor |
 | Pembaca: satu bab per layar (SingleChildScrollView + Column); posisi = paragraf teratas terlihat, disimpan saat gulir berhenti | Bab kecil; posisi bisa dipulihkan dengan ensureVisible |
 | Callback pengaturan memakai `pengaturan.value` terbaru, bukan nilai dari builder | Ketukan cepat tidak saling menimpa (bug yang pernah ditemukan) |
+| Pencarian: kata kunci dinormalkan, dipecah per kata; kata ≥ 3 huruf → frasa FTS5 (AND), kata < 3 huruf → `instr()`; batas 200 hasil | Trigram tidak bisa < 3 huruf; kata pendek tetap bisa menyaring |
+| Penanda kata (sorot) dihitung di Dart: `petakanPolos` memetakan teks polos ke huruf di teks asli (`cariRentang`, `buatCuplikan` di arab_normal.dart) | Kata ditandai tepat di teks berharakat; diuji cocok dengan `teks_polos` semua kitab |
+| Pencarian langsung saat mengetik (tanpa jeda) | FTS cepat; mudah diuji |
 | kitab.db disalin dari aset ke folder aplikasi hanya bila `assets/db/kitab.versi` (SHA1, dibuat build_db) berubah | Cepat saat dibuka; otomatis diperbarui saat APK baru dipasang |
 | Tes widget memakai data uji lewat `test/bantuan_uji.dart` (`bukaAplikasi`, `layananUji`) | Tanpa paket state management |
 | Pratinjau layar: `flutter test --update-goldens test_pratinjau` → PNG di `test_pratinjau/out/` | Pemilik memakai iPhone, tidak bisa memasang APK; gambar ini dikirim sebagai pratinjau |
@@ -58,7 +61,7 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 lib/main.dart              akar aplikasi (AplikasiSalaf)
 lib/core/                  tema & warna, arab_normal.dart (penyeragam teks Arab)
 lib/data/                  kitab_data.dart (format JSON + validasi), impor_kitab.dart (skema + impor)
-lib/fitur/<fitur>/         satu folder per layar: beranda, daftar_kitab, daftar_isi, pembaca
+lib/fitur/<fitur>/         satu folder per layar: beranda, daftar_kitab, daftar_isi, pembaca, pencarian
 lib/data/repositori_kitab.dart  query kitab.db; repositori_pengguna.dart  user.db (posisi, pengaturan)
 lib/data/layanan.dart      Layanan + PengaturanBaca; penyiap_database.dart  salin aset → folder aplikasi
 assets/fonts/              Amiri + teks lisensi OFL
@@ -98,4 +101,9 @@ flutter build apk --release
 - **Tahap 3 — selesai.** Pembaca per bab (RTL, ornamen), pindah bab, ukuran huruf 18–44,
   font Amiri/Scheherazade New, mode malam (seluruh aplikasi), posisi baca otomatis,
   "Lanjutkan bacaan" di Beranda & Daftar Isi. 67 tes lulus.
-- Berikutnya: **Tahap 4** — pencarian teks Arab (FTS5 trigram sudah siap di kitab.db).
+- **Tahap 4 — selesai.** Pencarian teks Arab di semua kitab (kotak cari di Beranda),
+  tidak terpengaruh harakat, potongan kata, kata ditandai emas di hasil & di pembaca,
+  ketuk hasil → langsung ke paragrafnya. 99 tes lulus.
+- Pemilik **menyetujui** usulan Tahap 6: Al-Arba'un hanya matan (syarah dibuang),
+  Kitab At-Tauhid paragraf ganda dibuang.
+- Berikutnya: **Tahap 5** — bookmark & catatan pribadi (migrasi user.db v2).

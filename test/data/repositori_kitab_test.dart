@@ -4,6 +4,8 @@ import 'package:perpustakaan_salaf/data/repositori_kitab.dart';
 import '../bantuan_uji.dart';
 
 void main() {
+  group('pencarian', ujiPencarian);
+
   late RepositoriKitab repo;
   setUp(() => repo = RepositoriKitab(databaseUji()));
 
@@ -66,5 +68,61 @@ void main() {
     expect(repo.babDenganNomor('kitab-uji', 3)!.urutan, 2);
     expect(repo.babDenganNomor('kitab-uji', 99), isNull);
     expect(repo.babDenganNomor('tidak-ada', 1), isNull);
+  });
+}
+
+void ujiPencarian() {
+  late RepositoriKitab repo;
+  setUp(() => repo = RepositoriKitab(databaseUji()));
+
+  test('cari: tanpa harakat menemukan teks berharakat', () {
+    final h = repo.cari('الاعمال');
+    expect(h.hasil.single.nomor, 2);
+    expect(h.hasil.single.teks, 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ');
+    expect(h.hasil.single.babJudul, 'الباب الأول');
+    expect(h.hasil.single.kitab.id, 'kitab-uji');
+    expect(h.kata, ['الاعمال']);
+    expect(h.terpotong, isFalse);
+  });
+
+  test('cari: harakat di kata kunci diabaikan, hamzah diseragamkan', () {
+    expect(repo.cari('الأَعْمَالُ').hasil.single.nomor, 2);
+    expect(repo.cari('الصَّلَاة').hasil.single.nomor, 3);
+  });
+
+  test('cari: potongan kata', () {
+    expect(repo.cari('نيات').hasil.single.nomor, 2);
+  });
+
+  test('cari: beberapa kata harus ada semua, urutan bebas', () {
+    expect(repo.cari('الدين الصلاة').hasil.single.nomor, 3);
+    expect(repo.cari('الدين الاعمال').hasil, isEmpty);
+  });
+
+  test('cari: kata pendek ikut menyaring', () {
+    expect(repo.cari('الصلاة عم').hasil, hasLength(1));
+    expect(repo.cari('الصلاة زز').hasil, isEmpty);
+  });
+
+  test('cari: kurang dari 3 huruf → kosong, terlaluPendek', () {
+    for (final k in ['', '  ', 'ال', 'بِسْ']) {
+      final h = repo.cari(k);
+      expect(h.terlaluPendek, isTrue, reason: k);
+      expect(h.hasil, isEmpty);
+    }
+  });
+
+  test('cari: tanda kutip & simbol tidak membuat error', () {
+    expect(repo.cari('"الله'), isA<HasilPencarian>());
+    expect(repo.cari('الله" OR "x').hasil, isEmpty);
+    expect(repo.cari('*** NEAR( )').hasil, isEmpty);
+  });
+
+  test('cari: batas jumlah hasil', () {
+    final h = repo.cari('ال', batas: 1);
+    expect(h.terlaluPendek, isTrue);
+    final h2 = repo.cari('الله الرحمن', batas: 0);
+    expect(h2.hasil, isEmpty);
+    expect(h2.terpotong, isTrue);
   });
 }

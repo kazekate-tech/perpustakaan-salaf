@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:perpustakaan_salaf/core/teks_arab.dart';
 import 'package:perpustakaan_salaf/data/repositori_pengguna.dart';
 import 'package:perpustakaan_salaf/main.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -175,6 +176,86 @@ void main() {
       await bukaAplikasi(t, layananUji(pengguna: pengguna));
       await _bukaBab1(t);
       expect(t.takeException(), isNull);
+    });
+  });
+
+  group('Pencarian', () {
+    Future<void> bukaCari(WidgetTester t) async {
+      await bukaAplikasi(t);
+      await t.tap(find.byKey(const Key('buka-pencarian')));
+      await t.pumpAndSettle();
+    }
+
+    Future<void> ketik(WidgetTester t, String kata) async {
+      await t.enterText(find.byKey(const Key('kolom-cari')), kata);
+      await t.pumpAndSettle();
+    }
+
+    List<TextSpan> spanSorot(WidgetTester t) => [
+      for (final w in t.widgetList<TeksArabSorot>(find.byType(TeksArabSorot)))
+        for (final r in w.rentang)
+          TextSpan(text: w.teks.substring(r.awal, r.akhir)),
+    ];
+
+    testWidgets('dari Beranda: petunjuk tampil sebelum mengetik', (t) async {
+      await bukaCari(t);
+      expect(find.text('Cari di semua kitab'), findsOneWidget);
+      expect(find.textContaining('tanpa harakat'), findsOneWidget);
+    });
+
+    testWidgets('kurang dari 3 huruf: minta 3 huruf', (t) async {
+      await bukaCari(t);
+      await ketik(t, 'ال');
+      expect(find.text('Ketik minimal 3 huruf Arab.'), findsOneWidget);
+    });
+
+    testWidgets('tidak ditemukan: pesan ramah', (t) async {
+      await bukaCari(t);
+      await ketik(t, 'زكاة');
+      expect(find.textContaining('Tidak ditemukan'), findsOneWidget);
+    });
+
+    testWidgets('potongan kata tanpa harakat: hasil + kata ditandai', (
+      t,
+    ) async {
+      await bukaCari(t);
+      await ketik(t, 'نيات');
+      expect(find.text('1 hasil'), findsOneWidget);
+      expect(find.text('كتاب الاختبار • الباب الأول'), findsOneWidget);
+      expect(spanSorot(t).map((s) => s.text), ['نِّيَّاتِ']);
+    });
+
+    testWidgets('kata berharakat juga ketemu', (t) async {
+      await bukaCari(t);
+      await ketik(t, 'الصَّلَاةُ');
+      expect(find.text('1 hasil'), findsOneWidget);
+      expect(find.text('كتاب الاختبار • الباب الثاني'), findsOneWidget);
+    });
+
+    testWidgets('ketuk hasil → pembaca di bab itu, kata ditandai', (t) async {
+      final layanan = layananUji();
+      await bukaAplikasi(t, layanan);
+      await t.tap(find.byKey(const Key('buka-pencarian')));
+      await t.pumpAndSettle();
+      await ketik(t, 'الدين');
+      await t.tap(find.text('كتاب الاختبار • الباب الثاني'));
+      await t.pumpAndSettle();
+      expect(find.text('Bab 2 dari 2'), findsOneWidget);
+      expect(spanSorot(t).map((s) => s.text), ['الدين']);
+      expect(layanan.pengguna.posisi('kitab-uji')!.nomor, 3);
+      // Pindah bab: tanda hilang.
+      await t.tap(find.byKey(const Key('bab-sebelumnya')));
+      await t.pumpAndSettle();
+      expect(spanSorot(t), isEmpty);
+    });
+
+    testWidgets('tombol hapus mengosongkan kolom', (t) async {
+      await bukaCari(t);
+      await ketik(t, 'نيات');
+      await t.tap(find.byKey(const Key('hapus-kata')));
+      await t.pumpAndSettle();
+      expect(find.textContaining('tanpa harakat'), findsOneWidget);
+      expect(find.text('1 hasil'), findsNothing);
     });
   });
 }
