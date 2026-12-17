@@ -112,14 +112,28 @@ void main() {
     },
   );
 
-  test('10 kitab, tidak ada sisa format wiki di teks', () {
-    expect(db.select('SELECT COUNT(*) n FROM kitab').first['n'], 10);
+  test('11 kitab, tidak ada sisa format wiki di teks', () {
+    expect(db.select('SELECT COUNT(*) n FROM kitab').first['n'], 11);
     final sisa = db.select(
       "SELECT kitab_id, nomor FROM segmen WHERE teks_asli LIKE '%{{%' "
       "OR teks_asli LIKE '%[[%' OR teks_asli LIKE '%&nbsp;%' "
       "OR teks_asli LIKE '%<ref%' OR teks_asli LIKE '%''''%'",
     );
     expect(sisa, isEmpty, reason: '$sisa');
+  });
+
+  test('Ighatsatul Lahfan: 48 bab berurutan dari mukadimah sampai bab 13 (34)', () {
+    final bab = db
+        .select(
+          "SELECT judul FROM bab WHERE kitab_id = 'ighatsatul-lahfan' ORDER BY urutan",
+        )
+        .map((r) => r['judul'] as String)
+        .toList();
+    expect(bab, hasLength(48));
+    expect(bab.first, 'مقدمة المؤلف');
+    expect(bab[1], startsWith('الباب الأول'));
+    expect(bab.last, 'الباب الثالث عشر (34)');
+    expect(bab.where((j) => j.contains('=')), isEmpty);
   });
 
   test('Nawaqidhul Islam: 10 pembatal, ayat tampil dalam ﴿ ﴾', () {

@@ -6,6 +6,7 @@ void main() {
   group('judul kosong', ujiJudulKosong);
   group('template baru', ujiTemplateBaru);
   group('buangBaris', ujiBuangBaris);
+  group('kitab banyak halaman', ujiBanyakHalaman);
 
   group('uraiWikitext', () {
     test('judul bagian (=== ... ===) memulai bab baru; teks sebelumnya jadi bab pembuka', () {
@@ -176,5 +177,45 @@ void ujiJudulKosong() {
   test('pembuka kosong tetap diganti judul pertama (tidak digabung)', () {
     final h = uraiWikitext('== أ ==\nisi', judulPembuka: 'م');
     expect(h.bab.single.judul, 'أ');
+  });
+}
+
+void ujiBanyakHalaman() {
+  test('{{صلى}}, {{صلل}}, {{صل.}} → ﷺ', () {
+    final h = uraiWikitext('أ {{صلى}} ب {{صلل}} ج {{صل.}}', judulPembuka: 'م');
+    expect(h.bab.single.segmen.single, 'أ ﷺ ب ﷺ ج ﷺ');
+    expect(h.peringatan, isEmpty);
+  });
+
+  test('{{أبيات}}: satu bait per paragraf, dua shathr dipisah *', () {
+    final h = uraiWikitext(
+      'قبل\n{{أبيات|\nشطر1\\\\شطر2\nشطر3\\\\شطر4}}\nبعد',
+      judulPembuka: 'م',
+    );
+    expect(h.bab.single.segmen, ['قبل', 'شطر1 * شطر2', 'شطر3 * شطر4', 'بعد']);
+  });
+
+  test('levelBab: sub-judul jadi paragraf biasa', () {
+    final h = uraiWikitext(
+      '== الباب ==\nisi1\n=== فصل ===\nisi2',
+      judulPembuka: 'م',
+      levelBab: 2,
+    );
+    expect(h.bab.single.judul, 'الباب');
+    expect(h.bab.single.segmen, ['isi1', 'فصل', 'isi2']);
+  });
+
+  test('judul "==X===" (tidak seimbang) tanpa sisa "="', () {
+    final h = uraiWikitext('==الباب===\nisi', judulPembuka: 'م', levelBab: 2);
+    expect(h.bab.single.judul, 'الباب');
+  });
+
+  test('template navigasi & SUBPAGENAME dibuang tanpa peringatan', () {
+    final h = uraiWikitext(
+      'isi\n{{إغاثة اللهفان}}\n[[تصنيف:إغاثة اللهفان|{{SUBPAGENAME}}]]',
+      judulPembuka: 'م',
+    );
+    expect(h.bab.single.segmen, ['isi']);
+    expect(h.peringatan, isEmpty);
   });
 }

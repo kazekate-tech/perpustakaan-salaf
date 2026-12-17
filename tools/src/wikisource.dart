@@ -22,6 +22,10 @@ class HasilUrai {
 const _templateTeks = {
   'صل': 'ﷺ',
   'ص': 'ﷺ', // قالب:ص = U+FDFA
+  // Pengalihan ke قالب:ص (dicek di Wikisource 2026-12-17).
+  'صلى': 'ﷺ',
+  'صلل': 'ﷺ',
+  'صل.': 'ﷺ',
   'بسملة': 'بسم الله الرحمن الرحيم',
 };
 
@@ -40,6 +44,8 @@ const _templateSamaNama = {
 const _templateTataLetak = {
   'تصفحية', 'رأسية', 'نثر', 'هامش', 'هامش2', 'فهرس مركزي', 'ويكيبيديا', //
   'انظر يسار', 'عنوان', 'مطبوعة', 'ترويسة', 'TextQuality',
+  'SUBPAGENAME', // nama halaman, hanya dipakai di kategori
+  'إغاثة اللهفان', // kotak navigasi kitab
 };
 
 final _ref = RegExp(r'<ref[^>/]*/>|<ref[^>]*>.*?</ref>', dotAll: true);
@@ -61,6 +67,7 @@ HasilUrai uraiWikitext(
   required String judulPembuka,
   RegExp? polaBuang,
   Map<String, String> isiTemplate = const {},
+  int? levelBab,
 }) {
   final peringatan = <String>[];
   var teks = wiki.replaceAll(_komentar, '').replaceAll(_ref, '');
@@ -78,6 +85,7 @@ HasilUrai uraiWikitext(
         peringatan.add('Ayat tanpa teks (isi lewat isi_template): {{$isi}}');
         return '';
       }
+      if (nama == 'أبيات') return _teksAbyat(isi);
       if (_templateTeks.containsKey(nama)) return _templateTeks[nama]!;
       if (_templateSamaNama.contains(nama)) return nama;
       if (!_templateTataLetak.contains(nama)) {
@@ -107,7 +115,13 @@ HasilUrai uraiWikitext(
     final j = _judul.firstMatch(baris);
     if (j != null) {
       final level = j.group(1)!.length;
-      final judul = j.group(2)!.trim();
+      // Judul seperti "==X===" (tanda = tidak seimbang) → buang sisa "=".
+      final judul = j.group(2)!.replaceAll(RegExp(r'^=+|=+$'), '').trim();
+      if (levelBab != null && level > levelBab && levelBuang == null) {
+        // Sub-judul (mis. "فصل") menjadi paragraf biasa, bukan bab baru.
+        segmen.add(judul);
+        continue;
+      }
       if (levelBuang != null && level > levelBuang) continue;
       levelBuang = null;
       if (polaBuang != null && polaBuang.hasMatch(judul)) {
@@ -130,6 +144,18 @@ HasilUrai uraiWikitext(
   }
   tutupBab();
   return HasilUrai(bab, peringatan);
+}
+
+/// Template `{{أبيات|baris1\nbaris2}}`: satu bait per baris; dua
+/// shathr (dipisah `\\`) disambung dengan " * ".
+String _teksAbyat(String isi) {
+  final param = isi.split('|').skip(1).where((p) => !p.contains('='));
+  if (param.isEmpty) return '';
+  return param.first
+      .split('\n')
+      .map((b) => b.split(r'\\').map((s) => s.trim()).join(' * '))
+      .where((b) => b.isNotEmpty)
+      .join('\n');
 }
 
 /// Teks ayat di template `{{قرآن|س=4|آ=48|teks}}`: parameter tanpa nama

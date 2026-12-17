@@ -3,7 +3,7 @@
 Aplikasi Android perpustakaan digital kitab-kitab ulama salaf yang bisa dibaca
 **offline**. Gratis dan non-komersial.
 
-> Status: **Tahap 7** — 10 kitab, pencarian, tanda & catatan, halaman Tentang, ikon. Kunci rilis: lihat `docs/PANDUAN-KUNCI-RILIS.md`.
+> Status: **Tahap 7** — 11 kitab, pencarian, tanda & catatan, halaman Tentang, ikon. Kunci rilis: lihat `docs/PANDUAN-KUNCI-RILIS.md`.
 
 ## Cara mengunduh APK (dari HP)
 

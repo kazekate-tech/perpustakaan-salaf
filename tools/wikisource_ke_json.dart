@@ -6,7 +6,12 @@
 // File .meta.json berisi semua kolom kitab (kecuali "bab") ditambah bagian
 // "_konversi": { "file": "...wiki", "judul_pembuka": "...", "buang_bagian": "regex",
 //                 "buang_baris": [{"baris": 15, "awal": "teks awal baris", "alasan": "..."}],
-//                 "isi_template": [{"template": "قرآن|9|65|1", "isi": "﴿...﴾", "asal": "..."}] }.
+//                 "isi_template": [{"template": "قرآن|9|65|1", "isi": "﴿...﴾", "asal": "..."}],
+//                 "level_bab": 2,  // judul lebih dalam (=== فصل ===) jadi paragraf biasa
+//                 "halaman": [{"file": "...wiki", "rev": 123, "judul": "..."}] }.
+// "halaman" dipakai untuk kitab yang di Wikisource terbagi ke banyak halaman:
+// file-file digabung berurutan; "judul" (bila ada) ditambahkan sebagai judul
+// bab di awal halaman yang tidak punya judulnya sendiri.
 // Hasilnya ditulis ke data/kitab/<id>.json.
 import 'dart:convert';
 import 'dart:io';
@@ -26,8 +31,16 @@ void main(List<String> args) {
   final fileMeta = File(args[0]);
   final meta = jsonDecode(fileMeta.readAsStringSync()) as Map<String, dynamic>;
   final konversi = meta.remove('_konversi') as Map<String, dynamic>;
-  var wiki = File('${fileMeta.parent.path}/${konversi['file']}')
-      .readAsStringSync();
+  final halaman = (konversi['halaman'] as List?)?.cast<Map<String, dynamic>>();
+  var wiki = halaman == null
+      ? File('${fileMeta.parent.path}/${konversi['file']}').readAsStringSync()
+      : [
+          for (final h in halaman)
+            [
+              if (h['judul'] != null) '== ${h['judul']} ==',
+              File('${fileMeta.parent.path}/${h['file']}').readAsStringSync(),
+            ].join('\n'),
+        ].join('\n');
   final buang = konversi['buang_bagian'] as String?;
   final buangB = (konversi['buang_baris'] as List?) ?? const [];
   if (buangB.isNotEmpty) {
@@ -41,6 +54,7 @@ void main(List<String> args) {
     wiki,
     judulPembuka: konversi['judul_pembuka'] as String,
     polaBuang: buang == null ? null : RegExp(buang),
+    levelBab: konversi['level_bab'] as int?,
     isiTemplate: {
       for (final e
           in ((konversi['isi_template'] as List?) ?? const [])
