@@ -5,7 +5,8 @@
 //
 // File .meta.json berisi semua kolom kitab (kecuali "bab") ditambah bagian
 // "_konversi": { "file": "...wiki", "judul_pembuka": "...", "buang_bagian": "regex",
-//                 "buang_baris": [{"baris": 15, "awal": "teks awal baris", "alasan": "..."}] }.
+//                 "buang_baris": [{"baris": 15, "awal": "teks awal baris", "alasan": "..."}],
+//                 "isi_template": [{"template": "قرآن|9|65|1", "isi": "﴿...﴾", "asal": "..."}] }.
 // Hasilnya ditulis ke data/kitab/<id>.json.
 import 'dart:convert';
 import 'dart:io';
@@ -40,6 +41,12 @@ void main(List<String> args) {
     wiki,
     judulPembuka: konversi['judul_pembuka'] as String,
     polaBuang: buang == null ? null : RegExp(buang),
+    isiTemplate: {
+      for (final e
+          in ((konversi['isi_template'] as List?) ?? const [])
+              .cast<Map<String, dynamic>>())
+        e['template'] as String: e['isi'] as String,
+    },
   );
   for (final p in hasil.peringatan) {
     stderr.writeln('PERINGATAN: $p');

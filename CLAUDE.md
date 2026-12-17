@@ -48,6 +48,9 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | Jaringan cloud: environment `perpustakaan-salaf` mengizinkan ar.wikisource.org & zenodo.org | Zenodo sendiri memblokir server cloud |
 | Kunci rilis: Gradle membaca env `KUNCI_RILIS_FILE` & `KUNCI_RILIS_SANDI` (alias `kitabsalaf`, PKCS12); workflow mengisinya dari Secrets `KUNCI_RILIS_BASE64` & `KUNCI_RILIS_SANDI`; tanpa Secrets → kunci debug | Kunci tidak pernah masuk git; build PC/PR tetap jalan. Panduan: `docs/PANDUAN-KUNCI-RILIS.md` |
 | Konverter Wikisource: `buang_bagian` (regex judul) & `buang_baris` (nomor baris + awal teks yang harus cocok) | Perbaikan sumber tercatat & bisa diulang; gagal bila file sumber berubah |
+| Konverter: `isi_template` (isi template Qur'an yang hanya berisi nomor ayat, diambil dari halaman versi "templates=expand" yang disimpan) | Ayat tetap dari sumber, bukan diketik dari ingatan |
+| Judul Wikisource tanpa isi digabung ke judul berikutnya ("A • B") | Tidak ada kata yang hilang (dicek dengan hitung kata) |
+| Tiap kitab baru dicek: hitungan kata JSON = hitungan kata sumber | Bukti tidak ada teks yang hilang/terpotong |
 | Ikon dibuat lewat golden test (`test_pratinjau/ikon_test.dart`) lalu `python3 tools/buat_ikon.py` | Kaligrafi «كتب» dibentuk benar oleh Flutter + Amiri |
 | Amiri jadi `fontFamilyFallback` tema | Teks Arab di tengah teks Indonesia (sumber, catatan) tampil rapi |
 | applicationId `org.perpustakaansalaf.perpustakaan_salaf`, label "Kitab Salaf" | — |
@@ -119,5 +122,10 @@ flutter build apk --release
   delapan + «كتب», latar pembuka hijau, kunci rilis aktif (Secrets sudah diisi 2026-12-17;
   sidik jari SHA-256 sertifikat: `ed58b743…6980eb`, dilaporkan tiap build sebagai catatan).
   119 tes lulus.
-- Ide berikutnya (belum disetujui): kitab tambahan, ekspor/cadangan tanda & catatan,
+- **Tahap 7 — kitab tambahan (selesai di repo).** +7 kitab dari Wikisource: Al-Qawa'id Al-Arba',
+  Nawaqidhul Islam, Kasyfu Asy-Syubuhat, Al-Aqidah Al-Wasithiyah, Lum'atul I'tiqad,
+  Syarhus Sunnah (Al-Barbahari), Al-Kalim Ath-Thayyib. Total 10 kitab, 1969 segmen. 128 tes lulus.
+  Ditolak: 'Umdatul Ahkam (Wikisource hanya 9 hadits, edisi modern). Ditunda: Riyadhus Shalihin
+  (ratusan halaman pindaian terpisah). "Kaze Dzikir": menunggu penjelasan pemilik.
+- Ide berikutnya (belum disetujui): ekspor/cadangan tanda & catatan,
   rilis Play Store / F-Droid, serial video edukasi.

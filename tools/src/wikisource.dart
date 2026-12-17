@@ -2,6 +2,7 @@
 ///
 /// Aturan:
 /// - Judul bagian (`== ... ==`, `=== ... ===`, dst.) memulai bab baru.
+///   Judul yang langsung diikuti judul lain (tanpa isi) digabung: "A • B".
 /// - Teks sebelum judul pertama masuk ke bab pembuka ([judulPembuka]).
 /// - Setiap baris yang tidak kosong = satu segmen.
 /// - Catatan kaki `<ref>`, kategori, tag HTML, dan format tebal/miring dibuang.
@@ -18,7 +19,11 @@ class HasilUrai {
 }
 
 /// Template yang diganti dengan teks tertentu.
-const _templateTeks = {'صل': 'ﷺ', 'بسملة': 'بسم الله الرحمن الرحيم'};
+const _templateTeks = {
+  'صل': 'ﷺ',
+  'ص': 'ﷺ', // قالب:ص = U+FDFA
+  'بسملة': 'بسم الله الرحمن الرحيم',
+};
 
 /// Template yang isinya sama dengan namanya (doa singkat).
 const _templateSamaNama = {
@@ -34,7 +39,7 @@ const _templateSamaNama = {
 /// Template tata letak/keterangan halaman: dibuang tanpa peringatan.
 const _templateTataLetak = {
   'تصفحية', 'رأسية', 'نثر', 'هامش', 'هامش2', 'فهرس مركزي', 'ويكيبيديا', //
-  'انظر يسار', 'عنوان', 'مطبوعة',
+  'انظر يسار', 'عنوان', 'مطبوعة', 'ترويسة', 'TextQuality',
 };
 
 final _ref = RegExp(r'<ref[^>/]*/>|<ref[^>]*>.*?</ref>', dotAll: true);
@@ -55,6 +60,7 @@ HasilUrai uraiWikitext(
   String wiki, {
   required String judulPembuka,
   RegExp? polaBuang,
+  Map<String, String> isiTemplate = const {},
 }) {
   final peringatan = <String>[];
   var teks = wiki.replaceAll(_komentar, '').replaceAll(_ref, '');
@@ -63,7 +69,15 @@ HasilUrai uraiWikitext(
   while (_templateDalam.hasMatch(teks)) {
     teks = teks.replaceAllMapped(_templateDalam, (m) {
       final isi = m.group(1)!;
+      final pengganti = isiTemplate[isi.trim()];
+      if (pengganti != null) return pengganti;
       final nama = isi.split('|').first.trim();
+      if (nama == 'قرآن') {
+        final ayat = _teksAyat(isi);
+        if (ayat != null) return '﴿$ayat﴾';
+        peringatan.add('Ayat tanpa teks (isi lewat isi_template): {{$isi}}');
+        return '';
+      }
       if (_templateTeks.containsKey(nama)) return _templateTeks[nama]!;
       if (_templateSamaNama.contains(nama)) return nama;
       if (!_templateTataLetak.contains(nama)) {
@@ -75,6 +89,7 @@ HasilUrai uraiWikitext(
 
   final bab = <BabData>[];
   var judulSekarang = judulPembuka;
+  var masihPembuka = true;
   var segmen = <String>[];
   int? levelBuang;
 
@@ -99,8 +114,15 @@ HasilUrai uraiWikitext(
         levelBuang = level;
         continue;
       }
-      tutupBab();
-      judulSekarang = judul;
+      if (segmen.isEmpty && !masihPembuka) {
+        // Judul tanpa isi (judul induk / beberapa judul untuk satu paragraf):
+        // digabung dengan judul berikutnya supaya tidak hilang.
+        judulSekarang = '$judulSekarang • $judul';
+      } else {
+        tutupBab();
+        judulSekarang = judul;
+      }
+      masihPembuka = false;
       continue;
     }
     if (levelBuang != null) continue;
@@ -110,7 +132,36 @@ HasilUrai uraiWikitext(
   return HasilUrai(bab, peringatan);
 }
 
-String _bersihkanBaris(String baris) => baris
+/// Teks ayat di template `{{قرآن|س=4|آ=48|teks}}`: parameter tanpa nama
+/// yang bukan angka. null bila hanya berisi nomor (mis. `{{قرآن|9|65|1}}`).
+String? _teksAyat(String isi) {
+  final param = isi.split('|').skip(1).map((p) => p.trim());
+  for (final p in param.toList().reversed) {
+    if (p.isEmpty || p.contains('=') || RegExp(r'^[0-9٠-٩\s]+$').hasMatch(p)) {
+      continue;
+    }
+    return p;
+  }
+  return null;
+}
+
+final _entitasAngka = RegExp(r'&#(x?)([0-9a-fA-F]+);');
+const _entitasNama = {
+  '&nbsp;': ' ',
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+};
+
+String _bersihkanBaris(String baris) => _entitasNama.entries
+    .fold(baris, (t, e) => t.replaceAll(e.key, e.value))
+    .replaceAllMapped(
+      _entitasAngka,
+      (m) => String.fromCharCode(
+        int.parse(m.group(2)!, radix: m.group(1)!.isEmpty ? 10 : 16),
+      ),
+    )
     .replaceAll(_kataAjaib, '')
     .replaceAll(_kategori, '')
     .replaceAllMapped(_tautanAlias, (m) => m.group(1)!)

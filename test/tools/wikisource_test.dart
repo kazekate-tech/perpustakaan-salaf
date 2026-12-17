@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tools/src/wikisource.dart';
 
 void main() {
+  group('judul kosong', ujiJudulKosong);
+  group('template baru', ujiTemplateBaru);
   group('buangBaris', ujiBuangBaris);
 
   group('uraiWikitext', () {
@@ -123,4 +125,56 @@ void ujiBuangBaris() {
       expect(() => buangBaris('a1\nb2', {5: 'a'}), throwsArgumentError);
     },
   );
+}
+
+void ujiTemplateBaru() {
+  test('{{ص}} menjadi ﷺ', () {
+    final h = uraiWikitext('قال {{ص}} كذا', judulPembuka: 'م');
+    expect(h.bab.single.segmen.single, 'قال ﷺ كذا');
+    expect(h.peringatan, isEmpty);
+  });
+
+  test('{{قرآن}} dengan teks → ﴿teks﴾', () {
+    final h = uraiWikitext(
+      'قال تعالى: {{قرآن|س=4|آ=48|إِنَّ اللَّهَ لَا يَغْفِرُ }} وقال',
+      judulPembuka: 'م',
+    );
+    expect(
+      h.bab.single.segmen.single,
+      'قال تعالى: ﴿إِنَّ اللَّهَ لَا يَغْفِرُ﴾ وقال',
+    );
+  });
+
+  test('{{قرآن}} hanya nomor: pakai isiTemplate, tanpa itu → peringatan', () {
+    const wiki = 'الدليل: {{قرآن|32|22}}';
+    final tanpa = uraiWikitext(wiki, judulPembuka: 'م');
+    expect(tanpa.peringatan, hasLength(1));
+    final dengan = uraiWikitext(
+      wiki,
+      judulPembuka: 'م',
+      isiTemplate: {'قرآن|32|22': '﴿ومن أظلم﴾'},
+    );
+    expect(dengan.bab.single.segmen.single, 'الدليل: ﴿ومن أظلم﴾');
+    expect(dengan.peringatan, isEmpty);
+  });
+
+  test('entitas HTML diubah menjadi huruf', () {
+    final h = uraiWikitext('أ&nbsp;&#91;ب&#93; &#x41;', judulPembuka: 'م');
+    expect(h.bab.single.segmen.single, 'أ [ب] A');
+  });
+}
+
+void ujiJudulKosong() {
+  test('judul tanpa isi digabung dengan judul berikutnya', () {
+    final h = uraiWikitext(
+      'pembuka\n== أ ==\n=== ب ===\nisi1\n== ج ==\nisi2',
+      judulPembuka: 'م',
+    );
+    expect(h.bab.map((b) => b.judul), ['م', 'أ • ب', 'ج']);
+  });
+
+  test('pembuka kosong tetap diganti judul pertama (tidak digabung)', () {
+    final h = uraiWikitext('== أ ==\nisi', judulPembuka: 'م');
+    expect(h.bab.single.judul, 'أ');
+  });
 }

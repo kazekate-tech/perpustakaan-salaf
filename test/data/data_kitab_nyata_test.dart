@@ -111,4 +111,39 @@ void main() {
       expect(h.hasil.map((e) => e.kitab.id), contains('arbain-nawawiyah'));
     },
   );
+
+  test('10 kitab, tidak ada sisa format wiki di teks', () {
+    expect(db.select('SELECT COUNT(*) n FROM kitab').first['n'], 10);
+    final sisa = db.select(
+      "SELECT kitab_id, nomor FROM segmen WHERE teks_asli LIKE '%{{%' "
+      "OR teks_asli LIKE '%[[%' OR teks_asli LIKE '%&nbsp;%' "
+      "OR teks_asli LIKE '%<ref%' OR teks_asli LIKE '%''''%'",
+    );
+    expect(sisa, isEmpty, reason: '$sisa');
+  });
+
+  test('Nawaqidhul Islam: 10 pembatal, ayat tampil dalam ﴿ ﴾', () {
+    final bab = db.select(
+      "SELECT judul FROM bab WHERE kitab_id = 'nawaqidh-islam' ORDER BY urutan",
+    );
+    expect(bab, hasLength(11)); // pembuka + 10 pembatal
+    final ayat =
+        db
+                .select(
+                  "SELECT COUNT(*) n FROM segmen WHERE kitab_id = 'nawaqidh-islam' "
+                  "AND teks_asli LIKE '%﴿%﴾%'",
+                )
+                .first['n']
+            as int;
+    expect(ayat, greaterThanOrEqualTo(5));
+  });
+
+  test('pencarian lintas kitab: التوحيد ada di banyak kitab', () {
+    final kitab = RepositoriKitab(db)
+        .cari('التوحيد', batas: 5000)
+        .hasil
+        .map((e) => e.kitab.id)
+        .toSet();
+    expect(kitab.length, greaterThanOrEqualTo(3));
+  });
 }

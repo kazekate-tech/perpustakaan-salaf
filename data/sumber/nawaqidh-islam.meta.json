@@ -1,0 +1,29 @@
+{
+  "_konversi": {
+    "dari": "wikisource",
+    "file": "wikisource/nawaqidh-islam.wiki",
+    "judul_pembuka": "مقدمة",
+    "isi_template": [
+      {
+        "template": "قرآن|9|65|1",
+        "isi": "﴿وَلَئِن سَأَلۡتَهُمۡ لَيَقُولُنَّ إِنَّمَا كُنَّا نَخُوضُ وَنَلۡعَبُۚ قُلۡ أَبِٱللَّهِ وَءَايَـٰتِهِۦ وَرَسُولِهِۦ كُنتُمۡ تَسۡتَهۡزِءُونَ ۝٦٥ لَا تَعۡتَذِرُواْ قَدۡ كَفَرۡتُم بَعۡدَ إِيمَـٰنِكُمۡۚ إِن نَّعۡفُ عَن طَاۤئِفَةࣲ مِّنكُمۡ نُعَذِّبۡ طَاۤئِفَةَۢ بِأَنَّهُمۡ كَانُواْ مُجۡرِمِينَ ۝٦٦﴾",
+        "asal": "Hasil ekspansi template di revisi 496757 (index.php?oldid=496757&action=raw&templates=expand), file sumber/wikisource/nawaqidh-islam.ekspansi.wiki"
+      },
+      {
+        "template": "قرآن|32|22",
+        "isi": "﴿وَمَنۡ أَظۡلَمُ مِمَّن ذُكِّرَ بِـَٔايَـٰتِ رَبِّهِۦ ثُمَّ أَعۡرَضَ عَنۡهَاۤۚ إِنَّا مِنَ ٱلۡمُجۡرِمِينَ مُنتَقِمُونَ ۝٢٢﴾",
+        "asal": "idem"
+      }
+    ]
+  },
+  "id": "nawaqidh-islam",
+  "kategori": "aqidah",
+  "judul_ar": "نواقض الإسلام",
+  "judul_id": "Nawaqidhul Islam (Pembatal-Pembatal Keislaman)",
+  "penulis_ar": "محمد بن عبد الوهاب",
+  "penulis_id": "Syaikh Muhammad bin Abdul Wahhab",
+  "wafat_h": 1206,
+  "wafat_m": 1792,
+  "sumber": "Wikisource Arab, halaman «نواقض الإسلام», revisi 496757 (3 Mei 2024): https://ar.wikisource.org/w/index.php?oldid=496757",
+  "lisensi": "CC BY-SA 4.0 (teks Wikisource oleh para kontributornya; matan aslinya domain publik). Diubah: format wiki dibuang; template ayat ditampilkan sebagai ﴿teks ayat﴾ (dua ayat yang hanya ditulis nomornya diambil dari hasil ekspansi template Wikisource pada revisi yang sama)."
+}
