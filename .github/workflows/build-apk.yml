@@ -60,7 +60,9 @@ jobs:
 
       - name: Tampilkan sidik jari tanda tangan APK
         run: |
-          SIDIK=$(keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -m1 "SHA256:" | xargs)
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          SIDIK=$("$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -m1 "SHA-256 digest" | sed 's/.*: //')
+          echo "Sidik jari SHA-256: $SIDIK"
           echo "::notice title=Sidik jari APK::$SIDIK"
 
       - name: Simpan APK untuk diunduh
