@@ -58,6 +58,27 @@ class RepositoriKitab {
       )
       .toList();
 
+  List<Segmen> segmenBab(int babId) => _db
+      .select(
+        'SELECT nomor, teks_asli FROM segmen WHERE bab_id = ? ORDER BY nomor',
+        [babId],
+      )
+      .map(
+        (r) => Segmen(nomor: r['nomor'] as int, teks: r['teks_asli'] as String),
+      )
+      .toList();
+
+  /// Bab yang memuat segmen bernomor [nomor]; null bila tidak ada.
+  Bab? babDenganNomor(String kitabId, int nomor) {
+    final r = _db.select(
+      'SELECT bab_id FROM segmen WHERE kitab_id = ? AND nomor = ?',
+      [kitabId, nomor],
+    );
+    if (r.isEmpty) return null;
+    final babId = r.first['bab_id'] as int;
+    return daftarBab(kitabId).where((b) => b.id == babId).firstOrNull;
+  }
+
   KitabRingkas _keKitab(Row r) => KitabRingkas(
     id: r['id'] as String,
     judulAr: r['judul_ar'] as String,

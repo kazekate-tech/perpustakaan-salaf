@@ -2,8 +2,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Size;
 import 'package:perpustakaan_salaf/data/impor_kitab.dart';
 import 'package:perpustakaan_salaf/data/kitab_data.dart';
+import 'package:perpustakaan_salaf/data/layanan.dart';
+import 'package:perpustakaan_salaf/data/repositori_kitab.dart';
+import 'package:perpustakaan_salaf/data/repositori_pengguna.dart';
+import 'package:perpustakaan_salaf/main.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 Database databaseUji() {
@@ -19,4 +25,24 @@ Database databaseUji() {
   final db = sqlite3.openInMemory();
   imporKitab(db, kategori, [kitab]);
   return db;
+}
+
+/// Layanan lengkap (kitab uji + user.db kosong di memori).
+Layanan layananUji({RepositoriPengguna? pengguna}) => Layanan(
+  kitab: RepositoriKitab(databaseUji()),
+  pengguna: pengguna ?? RepositoriPengguna(sqlite3.openInMemory()),
+);
+
+/// Ukuran layar seperti HP Android biasa (360 x 800).
+void layarHp(WidgetTester t) {
+  t.view.physicalSize = const Size(1080, 2400);
+  t.view.devicePixelRatio = 3;
+  addTearDown(t.view.reset);
+}
+
+Future<void> bukaAplikasi(WidgetTester t, [Layanan? layanan]) async {
+  layarHp(t);
+  final l = layanan ?? layananUji();
+  await t.pumpWidget(AplikasiSalaf(bukaLayanan: () async => l));
+  await t.pumpAndSettle();
 }

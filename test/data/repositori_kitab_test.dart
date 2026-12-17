@@ -51,4 +51,20 @@ void main() {
     expect(teksWafat(null, 1277), 'w. 1277 M');
     expect(teksWafat(null, null), '');
   });
+
+  test('segmenBab: teks asli urut dengan nomor', () {
+    final bab = repo.daftarBab('kitab-uji');
+    final s1 = repo.segmenBab(bab[0].id);
+    expect(s1.map((s) => s.nomor), [1, 2]);
+    expect(s1[1].teks, 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ');
+    expect(repo.segmenBab(bab[1].id).single.nomor, 3);
+    expect(repo.segmenBab(9999), isEmpty);
+  });
+
+  test('babDenganNomor: bab yang memuat segmen bernomor itu', () {
+    expect(repo.babDenganNomor('kitab-uji', 1)!.urutan, 1);
+    expect(repo.babDenganNomor('kitab-uji', 3)!.urutan, 2);
+    expect(repo.babDenganNomor('kitab-uji', 99), isNull);
+    expect(repo.babDenganNomor('tidak-ada', 1), isNull);
+  });
 }

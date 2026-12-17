@@ -6,7 +6,15 @@ class WarnaSalaf {
   static const krem = Color(0xFFF7F1E3);
   static const emas = Color(0xFFB8955A);
   static const malam = Color(0xFF14201B);
+  static const kartuMalam = Color(0xFF1E2D26);
+  static const teksMalam = Color(0xFFE8E0CC);
 }
+
+const _appBar = AppBarTheme(
+  backgroundColor: WarnaSalaf.hijauTua,
+  foregroundColor: WarnaSalaf.krem,
+  centerTitle: true,
+);
 
 ThemeData temaTerang() => ThemeData(
   colorScheme: ColorScheme.fromSeed(
@@ -16,19 +24,31 @@ ThemeData temaTerang() => ThemeData(
     surface: WarnaSalaf.krem,
   ),
   scaffoldBackgroundColor: WarnaSalaf.krem,
-  appBarTheme: const AppBarTheme(
-    backgroundColor: WarnaSalaf.hijauTua,
-    foregroundColor: WarnaSalaf.krem,
-    centerTitle: true,
-  ),
+  appBarTheme: _appBar,
 );
 
 ThemeData temaGelap() => ThemeData(
   colorScheme: ColorScheme.fromSeed(
     seedColor: WarnaSalaf.hijauTua,
     brightness: Brightness.dark,
+    primary: WarnaSalaf.emas,
     secondary: WarnaSalaf.emas,
     surface: WarnaSalaf.malam,
+    onSurface: WarnaSalaf.teksMalam,
   ),
   scaffoldBackgroundColor: WarnaSalaf.malam,
+  appBarTheme: _appBar,
 );
+
+bool _malam(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
+
+/// Latar kartu: putih (siang) / hijau gelap (malam).
+Color warnaKartu(BuildContext c) =>
+    _malam(c) ? WarnaSalaf.kartuMalam : Colors.white;
+
+/// Warna judul Arab: hijau tua (siang) / emas (malam).
+Color warnaAksen(BuildContext c) =>
+    _malam(c) ? WarnaSalaf.emas : WarnaSalaf.hijauTua;
+
+/// Teks keterangan yang lebih redup.
+Color warnaRedup(BuildContext c) => _malam(c) ? Colors.white60 : Colors.black54;

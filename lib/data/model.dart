@@ -50,6 +50,12 @@ class Bab {
   final int jumlahSegmen;
 }
 
+class Segmen {
+  const Segmen({required this.nomor, required this.teks});
+  final int nomor;
+  final String teks;
+}
+
 /// "w. 676 H / 1277 M"; bagian yang kosong tidak ditampilkan.
 String teksWafat(int? hijri, int? masehi) {
   final bagian = [

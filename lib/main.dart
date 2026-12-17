@@ -4,18 +4,21 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'core/tema.dart';
+import 'data/layanan.dart';
 import 'data/penyiap_database.dart';
 import 'data/repositori_kitab.dart';
+import 'data/repositori_pengguna.dart';
 import 'fitur/beranda/beranda_page.dart';
 
 void main() {
-  runApp(const AplikasiSalaf(bukaRepositori: bukaRepositoriAsli));
+  runApp(const AplikasiSalaf(bukaLayanan: bukaLayananAsli));
 }
 
-/// Menyalin kitab.db dari aset (bila perlu) lalu membukanya hanya-baca.
-Future<RepositoriKitab> bukaRepositoriAsli() async {
+/// Menyiapkan kitab.db (disalin dari aset bila perlu, dibuka hanya-baca)
+/// dan user.db (data pengguna, bisa ditulis).
+Future<Layanan> bukaLayananAsli() async {
   final folder = await getApplicationSupportDirectory();
-  final file = await siapkanDatabaseKitab(
+  final fileKitab = await siapkanDatabaseKitab(
     folder: folder,
     bacaVersiAset: () => rootBundle.loadString('assets/db/kitab.versi'),
     bacaBytesAset: () async {
@@ -23,40 +26,62 @@ Future<RepositoriKitab> bukaRepositoriAsli() async {
       return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     },
   );
-  return RepositoriKitab(sqlite3.open(file.path, mode: OpenMode.readOnly));
+  return Layanan(
+    kitab: RepositoriKitab(
+      sqlite3.open(fileKitab.path, mode: OpenMode.readOnly),
+    ),
+    pengguna: RepositoriPengguna(sqlite3.open('${folder.path}/user.db')),
+  );
 }
 
 class AplikasiSalaf extends StatefulWidget {
-  const AplikasiSalaf({super.key, required this.bukaRepositori});
-  final Future<RepositoriKitab> Function() bukaRepositori;
+  const AplikasiSalaf({super.key, required this.bukaLayanan});
+  final Future<Layanan> Function() bukaLayanan;
 
   @override
   State<AplikasiSalaf> createState() => _AplikasiSalafState();
 }
 
 class _AplikasiSalafState extends State<AplikasiSalaf> {
-  late final Future<RepositoriKitab> _repo = widget.bukaRepositori();
+  late final Future<Layanan> _layanan = widget.bukaLayanan();
+
+  MaterialApp _app({required Widget home, ThemeMode mode = ThemeMode.light}) =>
+      MaterialApp(
+        title: 'Perpustakaan Kitab Salaf',
+        debugShowCheckedModeBanner: false,
+        theme: temaTerang(),
+        darkTheme: temaGelap(),
+        themeMode: mode,
+        home: home,
+      );
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Perpustakaan Kitab Salaf',
-      debugShowCheckedModeBanner: false,
-      theme: temaTerang(),
-      darkTheme: temaGelap(),
-      themeMode: ThemeMode.light,
-      home: FutureBuilder<RepositoriKitab>(
-        future: _repo,
-        builder: (context, snap) {
-          if (snap.hasError) return _LayarGagal(pesan: '${snap.error}');
-          if (!snap.hasData) {
-            return const Scaffold(
+    return FutureBuilder<Layanan>(
+      future: _layanan,
+      builder: (context, snap) {
+        if (snap.hasError) {
+          return _app(home: _LayarGagal(pesan: '${snap.error}'));
+        }
+        final layanan = snap.data;
+        if (layanan == null) {
+          return _app(
+            home: const Scaffold(
               body: Center(child: CircularProgressIndicator()),
-            );
-          }
-          return BerandaPage(repo: snap.data!);
-        },
-      ),
+            ),
+          );
+        }
+        return CakupanLayanan(
+          layanan: layanan,
+          child: ValueListenableBuilder<Pengaturan>(
+            valueListenable: layanan.pengaturan,
+            builder: (context, atur, _) => _app(
+              mode: atur.modeMalam ? ThemeMode.dark : ThemeMode.light,
+              home: const BerandaPage(),
+            ),
+          ),
+        );
+      },
     );
   }
 }

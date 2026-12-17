@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:perpustakaan_salaf/data/layanan.dart';
 import 'package:perpustakaan_salaf/data/repositori_kitab.dart';
+import 'package:perpustakaan_salaf/data/repositori_pengguna.dart';
 import 'package:perpustakaan_salaf/main.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -31,38 +33,62 @@ void main() {
       'assets/fonts/Amiri-Regular.ttf',
       'assets/fonts/Amiri-Bold.ttf',
     ]);
+    await muatFont('Scheherazade New', [
+      'assets/fonts/ScheherazadeNew-Regular.ttf',
+      'assets/fonts/ScheherazadeNew-Bold.ttf',
+    ]);
   }
 
   testWidgets('pratinjau', (t) async {
     await t.runAsync(muatSemua);
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 3;
-    final db = sqlite3.open('assets/db/kitab.db', mode: OpenMode.readOnly);
-    await t.pumpWidget(
-      AplikasiSalaf(bukaRepositori: () async => RepositoriKitab(db)),
+    final layanan = Layanan(
+      kitab: RepositoriKitab(
+        sqlite3.open('assets/db/kitab.db', mode: OpenMode.readOnly),
+      ),
+      pengguna: RepositoriPengguna(sqlite3.openInMemory()),
     );
-    await t.pumpAndSettle();
-    await expectLater(
+    Future<void> foto(String nama) => expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('out/1-beranda.png'),
+      matchesGoldenFile('out/$nama.png'),
     );
+
+    await t.pumpWidget(AplikasiSalaf(bukaLayanan: () async => layanan));
+    await t.pumpAndSettle();
+    await foto('1-beranda');
     await t.tap(find.text('Aqidah'));
     await t.pumpAndSettle();
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('out/2-daftar-kitab.png'),
-    );
+    await foto('2-daftar-kitab');
     await t.tap(find.text('الأصول الثلاثة'));
     await t.pumpAndSettle();
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('out/3-daftar-isi.png'),
-    );
+    await foto('3-daftar-isi');
     await t.tap(find.text('الأصل الأول'));
-    await t.pump(const Duration(milliseconds: 600));
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('out/4-ketuk-bab.png'),
-    );
+    await t.pumpAndSettle();
+    await foto('4-pembaca');
+    // Periksa: setelah digeser, posisi baca ikut tersimpan (bukan paragraf 1).
+    await t.drag(find.byType(SingleChildScrollView), const Offset(0, -1500));
+    await t.pumpAndSettle();
+    final nomor = layanan.pengguna.posisi('ushul-tsalatsah')!.nomor;
+    expect(nomor, greaterThan(21), reason: 'posisi setelah digeser: $nomor');
+    // ignore: avoid_print
+    print('Posisi tersimpan setelah digeser: paragraf $nomor');
+    await t.drag(find.byType(SingleChildScrollView), const Offset(0, 3000));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('tombol-pengaturan')));
+    await t.pumpAndSettle();
+    await foto('5-pengaturan');
+    await t.tap(find.byKey(const Key('saklar-malam')));
+    await t.pumpAndSettle();
+    await t.tapAt(const Offset(180, 100)); // tutup lembar pengaturan
+    await t.pumpAndSettle();
+    await foto('6-pembaca-malam');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await foto('7-beranda-malam-lanjutkan');
   });
 }

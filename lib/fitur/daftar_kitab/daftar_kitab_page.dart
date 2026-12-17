@@ -2,22 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/tema.dart';
 import '../../core/teks_arab.dart';
+import '../../data/layanan.dart';
 import '../../data/repositori_kitab.dart';
 import '../daftar_isi/daftar_isi_page.dart';
 
 /// Daftar kitab dalam satu kategori.
 class DaftarKitabPage extends StatelessWidget {
-  const DaftarKitabPage({
-    super.key,
-    required this.repo,
-    required this.kategori,
-  });
-  final RepositoriKitab repo;
+  const DaftarKitabPage({super.key, required this.kategori});
   final Kategori kategori;
 
   @override
   Widget build(BuildContext context) {
-    final daftar = repo.kitabDalamKategori(kategori.slug);
+    final daftar = Layanan.dari(context).kitab
+        .kitabDalamKategori(kategori.slug);
     return Scaffold(
       appBar: AppBar(title: Text(kategori.namaId)),
       body: daftar.isEmpty
@@ -30,7 +27,7 @@ class DaftarKitabPage extends StatelessWidget {
                 kitab: daftar[i],
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => DaftarIsiPage(repo: repo, kitab: daftar[i]),
+                    builder: (_) => DaftarIsiPage(kitab: daftar[i]),
                   ),
                 ),
               ),
@@ -48,7 +45,7 @@ class KartuKitab extends StatelessWidget {
   Widget build(BuildContext context) {
     final wafat = teksWafat(kitab.wafatH, kitab.wafatM);
     return Material(
-      color: Colors.white,
+      color: warnaKartu(context),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: WarnaSalaf.emas.withValues(alpha: 0.5)),
@@ -63,10 +60,7 @@ class KartuKitab extends StatelessWidget {
             children: [
               TeksArab(
                 kitab.judulAr,
-                style: const TextStyle(
-                  fontSize: 24,
-                  color: WarnaSalaf.hijauTua,
-                ),
+                style: TextStyle(fontSize: 24, color: warnaAksen(context)),
               ),
               const SizedBox(height: 4),
               Text(
@@ -79,7 +73,7 @@ class KartuKitab extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 wafat.isEmpty ? kitab.penulisId : '${kitab.penulisId} · $wafat',
-                style: const TextStyle(fontSize: 14, color: Colors.black54),
+                style: TextStyle(fontSize: 14, color: warnaRedup(context)),
               ),
             ],
           ),
@@ -93,13 +87,13 @@ class _Kosong extends StatelessWidget {
   const _Kosong();
 
   @override
-  Widget build(BuildContext context) => const Center(
+  Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: EdgeInsets.all(32),
+      padding: const EdgeInsets.all(32),
       child: Text(
         'Belum ada kitab di kategori ini.\nIn syaa Allah segera ditambahkan.',
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16, color: Colors.black54),
+        style: TextStyle(fontSize: 16, color: warnaRedup(context)),
       ),
     ),
   );

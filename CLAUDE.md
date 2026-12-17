@@ -29,9 +29,13 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | Dua database: `kitab.db` (aset, hanya dibaca) & `user.db` (data pengguna) | Memperbarui kitab tidak menghapus bookmark/catatan |
 | Teks punya `teks_asli` + `teks_polos` (tanpa harakat, huruf diseragamkan) | Pencarian tidak terpengaruh harakat |
 | Skrip impor JSON → SQLite ditulis dalam Dart | Fungsi penyeragam teks dipakai bersama aplikasi & skrip |
-| Font Amiri (SIL OFL) dipasang sejak Tahap 2; semua teks Arab lewat widget `TeksArab` (RTL + Amiri). Scheherazade New menyusul di Tahap 3 | Bebas lisensi, jelas untuk teks Arab |
+| Font Amiri (awal) & Scheherazade New (SIL OFL); semua teks Arab lewat widget `TeksArab` (RTL + font) | Bebas lisensi, jelas untuk teks Arab |
+| user.db: migrasi lewat `PRAGMA user_version` (daftar `_migrasi` di repositori_pengguna.dart — jangan ubah langkah lama, tambah di akhir) | Data pengguna aman saat aplikasi diperbarui |
+| `Layanan.dari(context)` (InheritedWidget) memberi kitab, pengguna, pengaturan ke semua layar | Tidak perlu meneruskan repositori lewat konstruktor |
+| Pembaca: satu bab per layar (SingleChildScrollView + Column); posisi = paragraf teratas terlihat, disimpan saat gulir berhenti | Bab kecil; posisi bisa dipulihkan dengan ensureVisible |
+| Callback pengaturan memakai `pengaturan.value` terbaru, bukan nilai dari builder | Ketukan cepat tidak saling menimpa (bug yang pernah ditemukan) |
 | kitab.db disalin dari aset ke folder aplikasi hanya bila `assets/db/kitab.versi` (SHA1, dibuat build_db) berubah | Cepat saat dibuka; otomatis diperbarui saat APK baru dipasang |
-| Layar menerima `RepositoriKitab` lewat konstruktor (tanpa paket state management) | Sederhana; tes widget memakai database data uji (`test/bantuan_uji.dart`) |
+| Tes widget memakai data uji lewat `test/bantuan_uji.dart` (`bukaAplikasi`, `layananUji`) | Tanpa paket state management |
 | Pratinjau layar: `flutter test --update-goldens test_pratinjau` → PNG di `test_pratinjau/out/` | Pemilik memakai iPhone, tidak bisa memasang APK; gambar ini dikirim sebagai pratinjau |
 | Aplikasi non-komersial → teks berlisensi NC boleh dipakai dengan atribusi | Jawaban pemilik: "selalu gratis" |
 | Sumber teks utama: **Wikisource Arab** (CC BY-SA 4.0); OpenITI tidak dipakai | Lisensi OpenITI tidak tercantum & tak bisa diverifikasi; Wikisource jelas |
@@ -54,8 +58,9 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 lib/main.dart              akar aplikasi (AplikasiSalaf)
 lib/core/                  tema & warna, arab_normal.dart (penyeragam teks Arab)
 lib/data/                  kitab_data.dart (format JSON + validasi), impor_kitab.dart (skema + impor)
-lib/fitur/<fitur>/         satu folder per layar: beranda, daftar_kitab, daftar_isi
-lib/data/repositori_kitab.dart  semua query untuk layar; penyiap_database.dart  salin aset → folder aplikasi
+lib/fitur/<fitur>/         satu folder per layar: beranda, daftar_kitab, daftar_isi, pembaca
+lib/data/repositori_kitab.dart  query kitab.db; repositori_pengguna.dart  user.db (posisi, pengaturan)
+lib/data/layanan.dart      Layanan + PengaturanBaca; penyiap_database.dart  salin aset → folder aplikasi
 assets/fonts/              Amiri + teks lisensi OFL
 test_pratinjau/            pembuat gambar pratinjau layar (tidak dijalankan CI)
 test/                      pengujian
@@ -90,4 +95,7 @@ flutter build apk --release
   (paragraf terduplikasi) — lihat `data/SUMBER.md`. Direncanakan masuk di Tahap 6.
 - **Tahap 2 — selesai.** Beranda (6 kategori + ornamen bintang delapan), daftar kitab
   per kategori, daftar isi + sumber/lisensi. Ketuk bab → pesan "hadir di Tahap 3". 52 tes lulus.
-- Berikutnya: **Tahap 3** — pembaca: font, RTL, ukuran huruf, mode malam, lanjutkan bacaan.
+- **Tahap 3 — selesai.** Pembaca per bab (RTL, ornamen), pindah bab, ukuran huruf 18–44,
+  font Amiri/Scheherazade New, mode malam (seluruh aplikasi), posisi baca otomatis,
+  "Lanjutkan bacaan" di Beranda & Daftar Isi. 67 tes lulus.
+- Berikutnya: **Tahap 4** — pencarian teks Arab (FTS5 trigram sudah siap di kitab.db).

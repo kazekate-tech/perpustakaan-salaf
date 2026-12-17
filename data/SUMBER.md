@@ -43,5 +43,4 @@ Teks asalnya dari Al-Maktabah Asy-Syamilah, yang syarat pemakaiannya tidak jelas
 | Font | File | Sumber | Lisensi |
 |---|---|---|---|
 | Amiri (Regular, Bold) | `assets/fonts/Amiri-*.ttf` | github.com/google/fonts `ofl/amiri` (Copyright 2010-2022 The Amiri Project Authors) | SIL Open Font License 1.1 — teks lengkap: `assets/fonts/Amiri-OFL.txt` |
-
-(Rencana Tahap 3: Scheherazade New sebagai pilihan font kedua.)
+| Scheherazade New (Regular, Bold) | `assets/fonts/ScheherazadeNew-*.ttf` | github.com/google/fonts `ofl/scheherazadenew` (Copyright 1994-2026 SIL Global; Reserved Font Names "Scheherazade" dan "SIL") | SIL Open Font License 1.1 — teks lengkap: `assets/fonts/ScheherazadeNew-OFL.txt`. Dipakai tanpa diubah. |

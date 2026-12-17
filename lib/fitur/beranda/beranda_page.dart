@@ -3,21 +3,53 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/ornamen.dart';
 import '../../core/tema.dart';
 import '../../core/teks_arab.dart';
+import '../../data/layanan.dart';
 import '../../data/repositori_kitab.dart';
 import '../daftar_kitab/daftar_kitab_page.dart';
+import '../pembaca/pembaca_page.dart';
 
-/// Beranda: judul aplikasi dan 6 kategori.
-class BerandaPage extends StatelessWidget {
-  const BerandaPage({super.key, required this.repo});
-  final RepositoriKitab repo;
+/// Beranda: judul aplikasi, kartu "Lanjutkan bacaan", dan 6 kategori.
+class BerandaPage extends StatefulWidget {
+  const BerandaPage({super.key});
+
+  @override
+  State<BerandaPage> createState() => _BerandaPageState();
+}
+
+class _BerandaPageState extends State<BerandaPage> {
+  /// Buka halaman lain, lalu muat ulang Beranda saat kembali
+  /// (supaya kartu "Lanjutkan bacaan" selalu terbaru).
+  Future<void> _buka(Widget halaman) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => halaman));
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
-    final kategori = repo.daftarKategori();
+    final layanan = Layanan.dari(context);
+    final kategori = layanan.kitab.daftarKategori();
+    final lanjut = _bacaanTerakhir(layanan);
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: _Kepala()),
+          const SliverToBoxAdapter(child: _Kepala()),
+          if (lanjut != null)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              sliver: SliverToBoxAdapter(
+                child: _KartuLanjutkan(
+                  bacaan: lanjut,
+                  onTap: () => _buka(
+                    PembacaPage(
+                      kitab: lanjut.kitab,
+                      babId: lanjut.bab.id,
+                      nomor: lanjut.nomor,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           SliverPadding(
             padding: const EdgeInsets.all(16),
             sliver: SliverGrid.count(
@@ -29,12 +61,7 @@ class BerandaPage extends StatelessWidget {
                 for (final k in kategori)
                   _KartuKategori(
                     kategori: k,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            DaftarKitabPage(repo: repo, kategori: k),
-                      ),
-                    ),
+                    onTap: () => _buka(DaftarKitabPage(kategori: k)),
                   ),
               ],
             ),
@@ -45,7 +72,26 @@ class BerandaPage extends StatelessWidget {
   }
 }
 
+class BacaanTerakhir {
+  const BacaanTerakhir(this.kitab, this.bab, this.nomor);
+  final KitabRingkas kitab;
+  final Bab bab;
+  final int nomor;
+}
+
+/// Posisi baca terakhir yang masih sah (kitab & segmennya masih ada).
+BacaanTerakhir? _bacaanTerakhir(Layanan l) {
+  final p = l.pengguna.posisiTerakhir();
+  if (p == null) return null;
+  final kitab = l.kitab.kitab(p.kitabId);
+  final bab = l.kitab.babDenganNomor(p.kitabId, p.nomor);
+  if (kitab == null || bab == null) return null;
+  return BacaanTerakhir(kitab, bab, p.nomor);
+}
+
 class _Kepala extends StatelessWidget {
+  const _Kepala();
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -80,6 +126,58 @@ class _Kepala extends StatelessWidget {
   }
 }
 
+class _KartuLanjutkan extends StatelessWidget {
+  const _KartuLanjutkan({required this.bacaan, required this.onTap});
+  final BacaanTerakhir bacaan;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: WarnaSalaf.emas.withValues(alpha: 0.18),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: WarnaSalaf.emas),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.auto_stories, size: 36, color: warnaAksen(context)),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Lanjutkan bacaan',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    TeksArab(
+                      bacaan.kitab.judulAr,
+                      style: TextStyle(
+                        fontSize: 22,
+                        color: warnaAksen(context),
+                      ),
+                    ),
+                    TeksArab(
+                      bacaan.bab.judul,
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _KartuKategori extends StatelessWidget {
   const _KartuKategori({required this.kategori, required this.onTap});
   final Kategori kategori;
@@ -89,7 +187,7 @@ class _KartuKategori extends StatelessWidget {
   Widget build(BuildContext context) {
     final ada = kategori.jumlahKitab > 0;
     return Material(
-      color: Colors.white,
+      color: warnaKartu(context),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: WarnaSalaf.emas.withValues(alpha: 0.6)),
@@ -109,10 +207,7 @@ class _KartuKategori extends StatelessWidget {
                 TeksArab(
                   kategori.namaAr,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    color: WarnaSalaf.hijauTua,
-                  ),
+                  style: TextStyle(fontSize: 24, color: warnaAksen(context)),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -128,7 +223,7 @@ class _KartuKategori extends StatelessWidget {
                   ada ? '${kategori.jumlahKitab} kitab' : 'segera hadir',
                   style: TextStyle(
                     fontSize: 13,
-                    color: ada ? WarnaSalaf.emas : Colors.black45,
+                    color: ada ? WarnaSalaf.emas : warnaRedup(context),
                   ),
                 ),
               ],

@@ -3,7 +3,7 @@
 Aplikasi Android perpustakaan digital kitab-kitab ulama salaf yang bisa dibaca
 **offline**. Gratis dan non-komersial.
 
-> Status: **Tahap 2** — Beranda, daftar kitab, dan daftar isi sudah bisa dijelajahi. Lihat `CLAUDE.md`.
+> Status: **Tahap 3** — kitab sudah bisa dibaca (ukuran huruf, mode malam, lanjutkan bacaan). Lihat `CLAUDE.md`.
 
 ## Cara mengunduh APK (dari HP)
 
