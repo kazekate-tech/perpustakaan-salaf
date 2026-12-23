@@ -43,9 +43,9 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | Tes widget memakai data uji lewat `test/bantuan_uji.dart` (`bukaAplikasi`, `layananUji`) | Tanpa paket state management |
 | Pratinjau layar: `flutter test --update-goldens test_pratinjau` → PNG di `test_pratinjau/out/` | Pemilik memakai iPhone, tidak bisa memasang APK; gambar ini dikirim sebagai pratinjau |
 | Aplikasi non-komersial → teks berlisensi NC boleh dipakai dengan atribusi | Jawaban pemilik: "selalu gratis" |
-| Sumber teks utama: **Wikisource Arab** (CC BY-SA 4.0); OpenITI tidak dipakai | Lisensi OpenITI tidak tercantum & tak bisa diverifikasi; Wikisource jelas |
+| Sumber teks utama: **Wikisource Arab** (CC BY-SA 4.0). OpenITI **belum** dipakai: menunggu keputusan pemilik | Lisensi OpenITI baru bisa dipastikan 2026-12-23 (Zenodo: CC BY-NC-SA 4.0, non-komersial); sebagian teksnya berasal dari Asy-Syamilah. Rincian: `data/SUMBER.md` |
 | Cara menambah kitab: simpan wikitext di `data/sumber/wikisource/`, buat `<id>.meta.json`, jalankan `tools/wikisource_ke_json.dart`, catat di SUMBER.md | Bisa diulang & diperiksa |
-| Jaringan cloud: environment `perpustakaan-salaf` mengizinkan ar.wikisource.org & zenodo.org | Zenodo sendiri memblokir server cloud |
+| Jaringan cloud: environment `perpustakaan-salaf` mengizinkan ar.wikisource.org & zenodo.org | Zenodo dulu menolak server cloud; sejak 2026-12-23 bisa dibuka |
 | Kunci rilis: Gradle membaca env `KUNCI_RILIS_FILE` & `KUNCI_RILIS_SANDI` (alias `kitabsalaf`, PKCS12); workflow mengisinya dari Secrets `KUNCI_RILIS_BASE64` & `KUNCI_RILIS_SANDI`; tanpa Secrets → kunci debug | Kunci tidak pernah masuk git; build PC/PR tetap jalan. Panduan: `docs/PANDUAN-KUNCI-RILIS.md` |
 | Konverter Wikisource: `buang_bagian` (regex judul) & `buang_baris` (nomor baris + awal teks yang harus cocok) | Perbaikan sumber tercatat & bisa diulang; gagal bila file sumber berubah |
 | Konverter: `isi_template` (isi template Qur'an yang hanya berisi nomor ayat, diambil dari halaman versi "templates=expand" yang disimpan) | Ayat tetap dari sumber, bukan diketik dari ingatan |
@@ -126,12 +126,15 @@ flutter build apk --release
 - **Tahap 7 — kitab tambahan (selesai di repo).** +7 kitab dari Wikisource: Al-Qawa'id Al-Arba',
   Nawaqidhul Islam, Kasyfu Asy-Syubuhat, Al-Aqidah Al-Wasithiyah, Lum'atul I'tiqad,
   Syarhus Sunnah (Al-Barbahari), Al-Kalim Ath-Thayyib. Total 10 kitab, 1969 segmen. 128 tes lulus.
-  Ditolak: 'Umdatul Ahkam (Wikisource hanya 9 hadits, edisi modern). Ditunda: Riyadhus Shalihin
-  (ratusan halaman pindaian terpisah).
+  Belum masuk: 'Umdatul Ahkam (Wikisource hanya 9 hadits, edisi modern) dan Riyadhus Shalihin
+  (teks Wikisource terlalu banyak salah ketik); keduanya ada di OpenITI, lihat di bawah.
 - **Kaze Dzikir** = aplikasi lain milik pemilik (kode di PC pemilik, `D:\Backup\Skil Android\dzikir_app`,
   bukan di GitHub). Menu "Kajian Al-Ihsan" berisi jadwal kajian + kitab yang dikaji. Kitab dari
   jadwal itu ditambahkan ke sini bila teksnya bebas hak cipta: **Ighatsatul Lahfan** (Ibnul Qayyim,
   48 bab, 4346 segmen) sudah masuk; Syarhus Sunnah matan sudah ada (syarah "Irsyadus Sari" modern → tidak).
-  Jadwal hari lain: menunggu screenshot dari pemilik. Total 11 kitab, 6315 segmen, 134 tes lulus.
+  Total 11 kitab, 6315 segmen, 134 tes lulus.
+- **Jadwal kajian lengkap sudah diterima dan dicek (2026-12-23).** Hasil per kitab: `data/SUMBER.md`,
+  bagian "Catatan riset (2026-12-23)". Yang bisa ditambah: Riyadhus Shalihin dan 'Umdatul Ahkam, keduanya
+  dari OpenITI → **menunggu keputusan pemilik** apakah OpenITI boleh dipakai.
 - Ide berikutnya (belum disetujui): ekspor/cadangan tanda & catatan,
   rilis Play Store / F-Droid, serial video edukasi.

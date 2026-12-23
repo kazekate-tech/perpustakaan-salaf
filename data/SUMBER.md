@@ -19,8 +19,8 @@ Aplikasi ini **gratis dan non-komersial**.
 | Syarhus Sunnah — Imam Al-Barbahari (w. 329 H) | `syarhus-sunnah` | Wikisource Arab «شرح السنة للبربهاري», [revisi 533975](https://ar.wikisource.org/w/index.php?oldid=533975) (9 Agustus 2025). File asli: `sumber/wikisource/syarhus-sunnah.wiki` (SHA1 `e1e01bb31f0f3b75dc4e4e3082a5b2a6072ce522`) | CC BY-SA 4.0 | ✅ Dipakai. Satu bab (sumber tanpa judul bagian). |
 | Al-Kalim Ath-Thayyib (Kumpulan Dzikir & Doa) — Syaikhul Islam Ibnu Taimiyah (w. 728 H) | `kalim-thayyib` | Wikisource Arab «الكلم الطيب», [revisi 113299](https://ar.wikisource.org/w/index.php?oldid=113299) (27 Maret 2010). File asli: `sumber/wikisource/kalim-thayyib.wiki` (SHA1 `cb56ca6291685e75942bdf1c90270df484bf6bca`) | CC BY-SA 4.0 | ✅ Dipakai. Kurung siku [ ] apa adanya dari sumber. |
 | Ighatsatul Lahfan min Mashayidisy Syaithan — Imam Ibnul Qayyim (w. 751 H) | `ighatsatul-lahfan` | Wikisource Arab «إغاثة اللهفان» ([indeks revisi 22318](https://ar.wikisource.org/w/index.php?oldid=22318)) + 48 sub-halaman (mukadimah, bab 1–13, bab 13 bagian 1–34). Nomor revisi tiap halaman tercatat di `sumber/ighatsatul-lahfan.meta.json`; file asli di `sumber/wikisource/ighatsatul-lahfan/`. | CC BY-SA 4.0 | ✅ Dipakai (kitab yang dikaji di Kajian Al-Ihsan). Sub-judul «فصل» jadi paragraf; halaman tanpa judul diberi judul dari daftar isi Wikisource. Teks sumber tanpa harakat; sebagian ayat tanpa tanda ﴿﴾. Hitung kata: tidak ada kata yang hilang. |
-| Al-Umdah fil Ahkam — Abdul Ghani Al-Maqdisi | – | Wikisource «العمدة في الأحكام» | – | ⛔ Belum: di Wikisource baru 9 hadits (dari ±430), berdasarkan edisi modern 1442 H. |
-| Riyadhus Shalihin — An-Nawawi | – | Wikisource «رياض الصالحين» | – | ⏳ Ditunda: berupa ratusan halaman pindaian terpisah; perlu alat pengunduh per halaman. |
+| 'Umdatul Ahkam — Abdul Ghani Al-Maqdisi (w. 600 H) | – | Wikisource «العمدة في الأحكام»; OpenITI `0600CabdGhaniMaqdisi.CumdatAhkam` | – | ⏳ Belum: di Wikisource baru 9 hadits (dari ±430), berdasarkan edisi modern 1442 H. Teks lengkapnya ada di OpenITI; menunggu persetujuan pemilik (lihat catatan riset 2026-12-23). |
+| Riyadhus Shalihin — An-Nawawi (w. 676 H) | – | Wikisource «رياض الصالحين»; OpenITI `0676Nawawi.RiyadSalihin` | – | ⏳ Belum: teks Wikisource (387 halaman ketikan) terlalu banyak salah ketik. Teks yang bagus ada di OpenITI; menunggu persetujuan pemilik (lihat catatan riset 2026-12-23). |
 
 ### Ketentuan CC BY-SA 4.0 (untuk teks dari Wikisource)
 
@@ -58,6 +58,40 @@ Hasil konversi `ushul-tsalatsah` diperiksa: dari 2.003 kata di Wikisource
 metadata teks. Halaman Zenodo (tempat lisensi resmi) menolak akses dari server cloud.
 Teks asalnya dari Al-Maktabah Asy-Syamilah, yang syarat pemakaiannya tidak jelas.
 → Tidak dipakai selama ada sumber yang lisensinya jelas.
+(Catatan ini sudah diperbarui, lihat di bawah.)
+
+### Catatan riset (2026-12-23)
+
+**OpenITI: lisensinya sudah bisa dipastikan.** Halaman resminya di Zenodo kini bisa dibuka dari
+server cloud. Rilis [2023.1.8](https://zenodo.org/records/10007820) dan
+[2025.1.9](https://zenodo.org/records/17767721) berlisensi **CC BY-NC-SA 4.0**: boleh dipakai dan
+diubah asalkan non-komersial, sumbernya disebut, dan hasilnya berlisensi sama. Menurut
+[kebijakan OpenITI](https://openiti.github.io/docs/Copyright_Questions.html), teks klasiknya domain
+publik dan tulisan penyunting modern dibuang. Keraguan yang tersisa: hampir separuh teksnya berasal
+dari Al-Maktabah Asy-Syamilah, yang syarat pemakaiannya tidak jelas.
+→ **Belum dipakai. Menunggu keputusan pemilik.**
+
+**Riyadhus Shalihin di Wikisource tidak lolos pemeriksaan mutu.** Catatan lama ("ratusan halaman
+pindaian terpisah") keliru: isinya teks ketikan di 387 halaman. Masalahnya, 258 tempat tidak cocok
+dengan satu pun dari empat cetakan pembanding, hadits 89 dan 90 tergabung, satu ayat salah ketik,
+dan catatan penyunting tercampur ke dalam teks.
+
+**Kitab di jadwal Kajian Al-Ihsan:**
+
+| Kitab | Hasil | Alasan |
+|---|---|---|
+| Al-Aqidah Al-Wasithiyah, Ighatsatul Lahfan, Syarhus Sunnah (matan) | ✅ Sudah ada di aplikasi | – |
+| Riyadhus Shalihin (An-Nawawi, w. 676 H) | ⏳ Menunggu keputusan pemilik | Teks yang bagus hanya ada di OpenITI (tahqiq Dr. Mahir Yasin Al-Fahl). |
+| 'Umdatul Ahkam (Abdul Ghani Al-Maqdisi, w. 600 H) | ⏳ Menunggu keputusan pemilik | Lengkap hanya di OpenITI. Penjelasan kata milik penyunting modern harus dibuang, matannya saja yang dipakai. |
+| Tafsir As-Sa'di (w. 1376 H / 1957 M) | ⏳ Tunggu 1 Januari 2028 | UU 28/2014 Pasal 58: dilindungi seumur hidup penulis + 70 tahun. |
+| Shahih At-Targhib wat-Tarhib (Al-Albani, w. 1420 H) | ⛔ Tidak bisa | Karya modern. Kitab asalnya, At-Targhib wat-Tarhib karya Al-Mundziri (w. 656 H), ada di OpenITI, tetapi memuat juga hadits yang tidak dimasukkan Al-Albani. |
+| Irsyadus Sari, syarah Syarhus Sunnah (Ahmad An-Najmi, w. 1429 H) | ⛔ Tidak bisa | Karya modern. |
+| Minhajul Firqah An-Najiyah (Muhammad bin Jamil Zainu) | ⛔ Tidak bisa | Karya modern; tidak ditemukan izin pemakaian ulang. |
+| Al-Fiqh Al-Muyassar (tim ulama, Kompleks Raja Fahd, 1424 H) | ⛔ Tidak bisa | Karya modern. |
+| Ahadits Ishlahil Qulub (Abdurrazzaq Al-Badr) | ⛔ Tidak bisa | Karya modern. |
+| Ma'alim fi Thariq Thalabil 'Ilmi (Abdul Aziz As-Sadhan) | ⛔ Tidak bisa | Karya modern. |
+
+Yang ⛔ baru bisa masuk bila ada izin tertulis dari penulis, ahli waris, atau penerbitnya.
 
 ## Font
 
