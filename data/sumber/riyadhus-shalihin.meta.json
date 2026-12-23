@@ -208,6 +208,91 @@
         "cari": "حتى بلغ ﴿يعملون﴾ [النور: 16]",
         "ganti": "حتى بلغ ﴿يعملون﴾ [السجدة: 16 - 17]",
         "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "يأمركم - يعني: النبي ﷺ قال أبو سفيان",
+        "ganti": "يأمركم - يعني: النبي ﷺ - قال أبو سفيان",
+        "alasan": "H.56, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "ومن أهل الصفة رضي الله عنه - قال: كنت أبيت",
+        "ganti": "ومن أهل الصفة رضي الله عنه قال: كنت أبيت",
+        "alasan": "H.106, tanda baca: tanda hubung sisa dibuang"
+      },
+      {
+        "cari": "يقبل الحجر يعني: الأسود - ويقول",
+        "ganti": "يقبل الحجر - يعني: الأسود - ويقول",
+        "alasan": "H.167, tanda baca: tanda hubung pembuka hilang di pergantian halaman teks digital"
+      },
+      {
+        "cari": "\n- وأما الأحاديث:",
+        "ganti": "\nوأما الأحاديث:",
+        "alasan": "Sebelum h.184, tanda baca: tanda hubung sisa dibuang"
+      },
+      {
+        "cari": "ثلاث مرات -- بحسب امرىء",
+        "ganti": "ثلاث مرات - بحسب امرىء",
+        "alasan": "H.235, tanda baca: tanda hubung sisa dibuang"
+      },
+      {
+        "cari": "الصديق رضي الله عنه موقوفا عليه - أنه قال",
+        "ganti": "الصديق رضي الله عنه - موقوفا عليه - أنه قال",
+        "alasan": "H.347, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "رضي الله عنهما شك الراوي - ولا يضر",
+        "ganti": "رضي الله عنهما - شك الراوي - ولا يضر",
+        "alasan": "H.416, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "بكسر الشين والخاء المعجمتين رضي الله عنه أنه قال: أتيت",
+        "ganti": "بكسر الشين والخاء المعجمتين - رضي الله عنه أنه قال: أتيت",
+        "alasan": "H.482, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "وإسكان الغين المعجمة وكسر اللام رضي الله عنه",
+        "ganti": "وإسكان الغين المعجمة وكسر اللام - رضي الله عنه",
+        "alasan": "H.525, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "وأبوه صحابي رضي الله عنهم",
+        "ganti": "وأبوه صحابي - رضي الله عنهم",
+        "alasan": "H.936, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "أبو ليلى - عثمان بن عفان رضي الله عنه - قال: كان النبي",
+        "ganti": "أبو ليلى - عثمان بن عفان رضي الله عنه قال: كان النبي",
+        "alasan": "H.946, tanda baca: tanda hubung sisa dibuang"
+      },
+      {
+        "cari": "المعروف بابن الحنظلية، وهو من أهل بيعة الرضوان رضي الله عنه",
+        "ganti": "المعروف بابن الحنظلية، وهو من أهل بيعة الرضوان - رضي الله عنه",
+        "alasan": "H.966, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "فيسألهم الله عز وجل وهو أعلم -: من أين",
+        "ganti": "فيسألهم الله عز وجل - وهو أعلم -: من أين",
+        "alasan": "H.1447, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "عبد الله بن خبيب - بضم الخاء المعجمة رضي الله عنه",
+        "ganti": "عبد الله بن خبيب - بضم الخاء المعجمة - رضي الله عنه",
+        "alasan": "H.1456, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "وأخبر - يعني: النبي ﷺ أصحابه يوم أصيبوا",
+        "ganti": "وأخبر - يعني: النبي ﷺ - أصحابه يوم أصيبوا",
+        "alasan": "H.1509, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "نسيبة - بضم النون وفتحها رضي الله عنها",
+        "ganti": "نسيبة - بضم النون وفتحها - رضي الله عنها",
+        "alasan": "H.1661, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
+      },
+      {
+        "cari": "كان جذع يقوم إليه النبي ﷺ يعني في الخطبة - فلما",
+        "ganti": "كان جذع يقوم إليه النبي ﷺ - يعني في الخطبة - فلما",
+        "alasan": "H.1831, tanda baca: tanda hubung sisipan dikembalikan (di teks digital menyatu dengan tanda hubung doa singkat)"
       }
     ]
   },

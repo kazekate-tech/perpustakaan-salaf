@@ -195,6 +195,16 @@ void main() {
         expect(sisa, isEmpty);
       });
 
+      // Di teks digital, satu tanda hubung sering dipakai bersama oleh sisipan
+      // dan doa singkat: «- بضم الخاء - رضي الله عنه -».
+      test('tanda hubung penutup sisipan tidak ikut terbuang', () {
+        final pincang = RegExp(
+          r'--|^- |- (?:بكسر|بفتح|بضم|وأبوه)[^-«»]*رضي الله|'
+          r'- يعني:? النبي ﷺ [\u0621-\u064A]',
+        );
+        expect(segmen().where(pincang.hasMatch), isEmpty);
+      });
+
       test('setiap perbaikan yang tercatat punya alasan dan sudah dipakai', () {
         final meta = jsonDecode(
           File('data/sumber/$id.meta.json').readAsStringSync(),
