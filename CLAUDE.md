@@ -43,7 +43,7 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | Tes widget memakai data uji lewat `test/bantuan_uji.dart` (`bukaAplikasi`, `layananUji`) | Tanpa paket state management |
 | Pratinjau layar: `flutter test --update-goldens test_pratinjau` → PNG di `test_pratinjau/out/` | Pemilik memakai iPhone, tidak bisa memasang APK; gambar ini dikirim sebagai pratinjau |
 | Aplikasi non-komersial → teks berlisensi NC boleh dipakai dengan atribusi | Jawaban pemilik: "selalu gratis" |
-| Sumber teks utama: **Wikisource Arab** (CC BY-SA 4.0). OpenITI **belum** dipakai: menunggu keputusan pemilik | Lisensi OpenITI baru bisa dipastikan 2026-12-23 (Zenodo: CC BY-NC-SA 4.0, non-komersial); sebagian teksnya berasal dari Asy-Syamilah. Rincian: `data/SUMBER.md` |
+| Sumber teks: **Wikisource Arab** (CC BY-SA 4.0), dan **OpenITI** (CC BY-NC-SA 4.0) untuk kitab yang tidak ada atau kurang baik di Wikisource | OpenITI disetujui pemilik 2026-12-23. Lisensinya non-komersial, jadi aplikasi harus tetap gratis; sebagian teksnya berasal dari Asy-Syamilah (syaratnya tidak jelas). Rincian: `data/SUMBER.md` |
 | Cara menambah kitab: simpan wikitext di `data/sumber/wikisource/`, buat `<id>.meta.json`, jalankan `tools/wikisource_ke_json.dart`, catat di SUMBER.md | Bisa diulang & diperiksa |
 | Jaringan cloud: environment `perpustakaan-salaf` mengizinkan ar.wikisource.org & zenodo.org | Zenodo dulu menolak server cloud; sejak 2026-12-23 bisa dibuka |
 | Kunci rilis: Gradle membaca env `KUNCI_RILIS_FILE` & `KUNCI_RILIS_SANDI` (alias `kitabsalaf`, PKCS12); workflow mengisinya dari Secrets `KUNCI_RILIS_BASE64` & `KUNCI_RILIS_SANDI`; tanpa Secrets → kunci debug | Kunci tidak pernah masuk git; build PC/PR tetap jalan. Panduan: `docs/PANDUAN-KUNCI-RILIS.md` |
@@ -138,7 +138,9 @@ flutter build apk --release
   48 bab, 4346 segmen) sudah masuk; Syarhus Sunnah matan sudah ada (syarah "Irsyadus Sari" modern → tidak).
   Total 11 kitab, 6315 segmen, 134 tes lulus.
 - **Jadwal kajian lengkap sudah diterima dan dicek (2026-12-23).** Hasil per kitab: `data/SUMBER.md`,
-  bagian "Catatan riset (2026-12-23)". Yang bisa ditambah: Riyadhus Shalihin dan 'Umdatul Ahkam, keduanya
-  dari OpenITI → **menunggu keputusan pemilik** apakah OpenITI boleh dipakai.
+  bagian "Catatan riset (2026-12-23)". Pemilik **menyetujui** OpenITI sebagai sumber:
+  - **Riyadhus Shalihin** sudah masuk: mukadimah + 372 bab, 1896 hadits, 2884 segmen, 38 salah ketik
+    diperbaiki (tercatat di meta). Total 12 kitab, 9199 segmen, 172 tes lulus.
+  - Berikutnya: **'Umdatul Ahkam** (matan saja, penjelasan kata milik penyunting dibuang).
 - Ide berikutnya (belum disetujui): ekspor/cadangan tanda & catatan,
   rilis Play Store / F-Droid, serial video edukasi.
