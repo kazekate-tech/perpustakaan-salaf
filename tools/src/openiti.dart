@@ -5,12 +5,14 @@
 ///   (data berkas, kata pengantar penyunting modern) tidak ikut.
 /// - `### $ n - باب …` memulai bab; `### | (n) - كتاب …` (atau `### $ n - كتاب`)
 ///   = judul induk, digabung dengan bab berikutnya ("كتاب … • n - باب …").
+/// - `### | كتاب …` dan `### | باب …` tanpa nomor juga judul bab.
 /// - `### | n - ` = nomor hadits, ditempel di awal paragraf berikutnya.
 /// - `### | [ص: n]` = pergantian halaman cetakan: paragraf disambung lagi,
 ///   kecuali halaman sebelumnya berakhir dengan titik.
 /// - `### | …` lainnya adalah potongan kalimat (dzikir yang dicetak tebal),
 ///   disambung ke kalimat sebelum dan sesudahnya.
 /// - Penanda `PageV..P..`, `ms…`, dan nomor catatan kaki `(n)` dibuang.
+/// - Paragraf milik penyunting modern dibuang lewat daftar nomor baris.
 library;
 
 import 'package:perpustakaan_salaf/data/kitab_data.dart';
@@ -19,6 +21,7 @@ import 'wikisource.dart' show HasilUrai;
 
 /// Perbaikan salah ketik di sumber: [cari] harus ada tepat satu kali di
 /// seluruh kitab (judul + segmen, setelah dirapikan), lalu diganti [ganti].
+/// Di keduanya, `\n` berarti batas paragraf.
 class Koreksi {
   const Koreksi({required this.cari, required this.ganti});
   final String cari;
@@ -32,6 +35,7 @@ final _penanda = RegExp(r' ?PageV\d+P\d+|ms\d+ ?|\u200d|</?[a-zA-Z]+>');
 final _catatanKaki = RegExp(r' *\(\d+\)');
 final _judulBab = RegExp(r'^### \$ *(.+)$');
 final _judulKitab = RegExp(r'^### (?:\| *|\$ *\d+ )- *(كتاب .+)$');
+final _judulPolos = RegExp(r'^### \| *((?:كتاب|باب) .+)$');
 final _nomorHadits = RegExp(r'^### \| *(\d+) *- *$');
 final _halaman = RegExp(r'^### \| *\[ص: \d+\] *$');
 final _potongan = RegExp(r'^### \| ?(.*)$');
@@ -47,22 +51,21 @@ final _awalTandaBaca = RegExp(r'^[:.،؛؟!»)]');
 final _akhirKalimat = RegExp(r'[.؟!]$');
 final _akhirParagraf = RegExp(r'[.؟!:»}\])"]$');
 
+/// [buangBaris]: nomor baris di berkas (mulai 1) → awal teks paragraf itu.
+/// Paragrafnya tidak ikut. Bila awal teksnya tidak cocok (berkas berubah) atau
+/// barisnya bukan awal paragraf kitab, dilempar [ArgumentError].
 HasilUrai uraiOpenIti(
   String teks, {
   required String mulai,
   Set<int> judulLanjutan = const {},
   Map<String, String> ejaan = const {},
   List<Koreksi> koreksi = const [],
+  Map<int, String> buangBaris = const {},
 }) {
-  final baris = teks
-      .substring(teks.indexOf(_akhirKepala) + _akhirKepala.length)
-      .replaceAll('\n~~', ' ')
-      .replaceAll(_penanda, '')
-      .replaceAll(_catatanKaki, '')
-      .split('\n');
+  final baris = _barisUtuh(teks);
   final awal = [
     for (var i = 0; i < baris.length; i++)
-      if (baris[i].trim() == '### | $mulai') i,
+      if (baris[i].teks.trim() == '### | $mulai') i,
   ];
   if (awal.length != 1) {
     throw ArgumentError(
@@ -71,7 +74,22 @@ HasilUrai uraiOpenIti(
   }
 
   final p = _Penyusun(mulai, judulLanjutan);
-  baris.skip(awal.single + 1).forEach(p.baca);
+  final belumDibuang = {...buangBaris};
+  for (final (:nomor, :teks) in baris.skip(awal.single + 1)) {
+    final awalan = belumDibuang.remove(nomor);
+    if (awalan == null) {
+      p.baca(teks);
+    } else if (teks.startsWith('# $awalan')) {
+      p._tutupParagraf();
+    } else {
+      throw ArgumentError('Baris $nomor tidak diawali «$awalan»');
+    }
+  }
+  if (belumDibuang.isNotEmpty) {
+    throw ArgumentError(
+      'Bukan awal paragraf kitab: baris ${belumDibuang.keys.join(', ')}',
+    );
+  }
   p.tutupBab();
 
   final bab = _terapkanKoreksi([
@@ -82,6 +100,28 @@ HasilUrai uraiOpenIti(
       ),
   ], koreksi);
   return HasilUrai(bab, [...p.peringatan, ..._periksaSisa(bab)]);
+}
+
+/// Isi berkas setelah kepala: baris sambungan `~~` disatukan dengan baris di
+/// atasnya, penanda dibuang, nomor baris di berkas tetap diingat.
+List<({int nomor, String teks})> _barisUtuh(String berkas) {
+  final hasil = <({int nomor, String teks})>[];
+  final semua = berkas.split('\n');
+  for (var i = semua.indexOf(_akhirKepala) + 1; i < semua.length; i++) {
+    if (semua[i].startsWith('~~') && hasil.isNotEmpty) {
+      final (:nomor, :teks) = hasil.removeLast();
+      hasil.add((nomor: nomor, teks: '$teks ${semua[i].substring(2)}'));
+    } else {
+      hasil.add((nomor: i + 1, teks: semua[i]));
+    }
+  }
+  return [
+    for (final (:nomor, :teks) in hasil)
+      (
+        nomor: nomor,
+        teks: teks.replaceAll(_penanda, '').replaceAll(_catatanKaki, ''),
+      ),
+  ];
 }
 
 /// Menyusun baris demi baris menjadi bab dan paragraf yang utuh.
@@ -101,7 +141,9 @@ class _Penyusun {
 
   void baca(String baris) {
     if (baris.trim().isEmpty || baris.trim() == '#') return;
-    if ((_judulKitab.firstMatch(baris) ?? _judulBab.firstMatch(baris))
+    if ((_judulKitab.firstMatch(baris) ??
+            _judulPolos.firstMatch(baris) ??
+            _judulBab.firstMatch(baris))
         case final m?) {
       return _judulBaru(m.group(1)!.trim());
     }
@@ -192,12 +234,13 @@ class _Penyusun {
   }
 }
 
-final _shalawat = RegExp(r'(?: -)? صلى الله عليه وسلم(?: -(?= |$))?');
+final _shalawat = RegExp(r'(?: ?-)? صلى الله عليه وسلم(?: -(?=[ :.،؛؟!»]|$))?');
 // Doa singkat yang di cetakan berupa simbol; tanda hubung di kiri-kanannya
 // hanya ada di versi digital.
 final _doaSingkat = RegExp(
-  r' - ((?:رضي الله|رحمه الله|رحمهما الله|عز وجل|عليه السلام|عليهما السلام|'
-  r'عليهم السلام|صلوات الله وسلامه عليه)[^-:.،؛؟!»«]*?) *(?: -(?= |$)|(?=[:.،؛؟!»]))',
+  r' ?- ((?:رضي الله|رحمه الله|رحمهما الله|تعالى|عز وجل|عليه السلام|'
+  r'عليهما السلام|عليهم السلام|صلوات الله وسلامه عليه)[^-:.،؛؟!»«]*?) *'
+  r'(?: -(?=[ :.،؛؟!»]|$)|(?=[:.،؛؟!»]))',
 );
 final _spasi = RegExp(r'\s+');
 final _spasiSebelumTanda = RegExp(r' +([،؛:؟!»﴾\])]|\.(?!\.))');
@@ -213,6 +256,10 @@ String _rapikan(String teks, Map<String, String> ejaan) {
       .replaceAllMapped(_bait, (m) => '${m[1]} * ${m[2]}')
       .replaceAll('{', '﴿')
       .replaceAll('}', '﴾')
+      .replaceAll('((', '«')
+      .replaceAll('))', '»')
+      .replaceAll(',', '،')
+      .replaceAll(';', '؛')
       .replaceAll(_shalawat, ' ﷺ')
       .replaceAllMapped(_doaSingkat, (m) => ' ${m[1]}')
       .replaceAllMapped(_spasiSebelumTanda, (m) => m[1]!)
@@ -231,23 +278,21 @@ String _rapikan(String teks, Map<String, String> ejaan) {
 }
 
 List<BabData> _terapkanKoreksi(List<BabData> bab, List<Koreksi> koreksi) {
-  var hasil = bab;
+  // Satu bab = satu teks: judul dan paragraf-paragrafnya dipisah '\n'.
+  var teks = [
+    for (final b in bab) [b.judul, ...b.segmen].join('\n'),
+  ];
   for (final k in koreksi) {
-    final jumlah = hasil
-        .expand((b) => [b.judul, ...b.segmen])
-        .fold(0, (n, t) => n + k.cari.allMatches(t).length);
+    final jumlah = teks.fold(0, (n, t) => n + k.cari.allMatches(t).length);
     if (jumlah != 1) {
       throw ArgumentError('Koreksi «${k.cari}» cocok $jumlah kali (harus 1)');
     }
-    hasil = [
-      for (final b in hasil)
-        BabData(
-          judul: b.judul.replaceFirst(k.cari, k.ganti),
-          segmen: [for (final s in b.segmen) s.replaceFirst(k.cari, k.ganti)],
-        ),
-    ];
+    teks = [for (final t in teks) t.replaceFirst(k.cari, k.ganti)];
   }
-  return hasil;
+  return [
+    for (final [judul, ...segmen] in teks.map((t) => t.split('\n')))
+      BabData(judul: judul, segmen: segmen),
+  ];
 }
 
 final _nomorDanRujukan = RegExp(r'(?:^|(?<=• ))\d+ - |\[[^\]]*\]');

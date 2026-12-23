@@ -11,8 +11,11 @@
 //   "mulai": judul tempat teks kitab dimulai (sebelumnya = pengantar penyunting),
 //   "judul_lanjutan": [70, …]  nomor bab yang judulnya bersambung ke paragraf
 //                              pertama,
+//   "buang_baris": {"86": "awal teks", …}  paragraf milik penyunting modern:
+//                              nomor baris di berkas → awal teksnya,
 //   "ejaan": {"kata": "ejaan yang dipakai"},
 //   "koreksi": [{"cari": "…", "ganti": "…", "alasan": "…"}]
+//                              ("\n" = batas paragraf)
 // Hasilnya ditulis ke data/kitab/<id>.json.
 import 'dart:convert';
 import 'dart:io';
@@ -45,6 +48,11 @@ void main(List<String> args) {
     utf8.decode(sumber),
     mulai: konversi['mulai'] as String,
     judulLanjutan: {...?(konversi['judul_lanjutan'] as List?)?.cast<int>()},
+    buangBaris: {
+      for (final MapEntry(:key, :value)
+          in ((konversi['buang_baris'] as Map?) ?? const {}).entries)
+        int.parse(key as String): value as String,
+    },
     ejaan: {...?(konversi['ejaan'] as Map?)?.cast<String, String>()},
     koreksi: [
       for (final k in (konversi['koreksi'] as List?) ?? const [])

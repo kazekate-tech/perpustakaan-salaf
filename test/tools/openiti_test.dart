@@ -1,5 +1,7 @@
 // Potongan contoh diambil dari berkas OpenITI «رياض الصالحين»
-// (0676Nawawi.RiyadSalihin.Shamela0002348-ara5), bukan diketik dari ingatan.
+// (0676Nawawi.RiyadSalihin.Shamela0002348-ara5) dan «عمدة الأحكام»
+// (0600CabdGhaniMaqdisi.CumdatAhkam.Shamela0006075-ara1), bukan diketik dari
+// ingatan.
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tools/src/openiti.dart';
@@ -14,13 +16,18 @@ HasilUrai _urai(
   Set<int> judulLanjutan = const {},
   Map<String, String> ejaan = const {},
   List<Koreksi> koreksi = const [],
+  Map<int, String> buangBaris = const {},
 }) => uraiOpenIti(
   '$_kepala# PageV00P000\n### | مقدمة\n$isi',
   mulai: 'مقدمة',
   judulLanjutan: judulLanjutan,
   ejaan: ejaan,
   koreksi: koreksi,
+  buangBaris: buangBaris,
 );
+
+/// Nomor baris pertama dari `isi` di dalam [_urai].
+const _barisIsi = 8;
 
 void main() {
   test('teks penyunting sebelum judul «mulai» tidak ikut', () {
@@ -92,6 +99,53 @@ void main() {
       '239 - باب فضل العبادة في الهرج وهو: الاختلاط والفتن ونحوها',
     );
     expect(h.bab[1].segmen, ['1366 - عن معقل.']);
+  });
+
+  test('«### | كتاب …» dan «### | باب …» tanpa nomor = judul bab', () {
+    final h = _urai(
+      '# الحمد لله.\n### | كتاب الطهارة\n### | 1 - \n# عن عمر بن الخطاب.\n'
+      '### | باب السواك \n### | 19 - \n# عن أبي هريرة.\n'
+      '### | كتاب الصلاة\n### | باب المواقيت\n### | 50- \n# عن أبي عمرو.\n',
+    );
+    expect(h.bab.map((b) => b.judul), [
+      'مقدمة',
+      'كتاب الطهارة',
+      'باب السواك',
+      'كتاب الصلاة • باب المواقيت',
+    ]);
+    expect(h.bab.last.segmen, ['50 - عن أبي عمرو.']);
+  });
+
+  group('baris yang dibuang (penjelasan penyunting modern)', () {
+    const isi =
+        '### | 12 - \n# سمعت خليلي يقول: ((حيث يبلغ الوضوء))\n'
+        '### | [ص: 32]\n# الحلية: حلية النور التي تبلغ\n~~مابلغ ماء الوضوء.\n'
+        '# وفي لفظ لمسلم.\n';
+
+    test('hilang utuh dengan baris sambungannya, dan memutus paragraf', () {
+      final h = _urai(isi, buangBaris: {_barisIsi + 3: 'الحلية:'});
+      expect(h.bab.single.segmen, [
+        '12 - سمعت خليلي يقول: «حيث يبلغ الوضوء»',
+        'وفي لفظ لمسلم.',
+      ]);
+    });
+
+    test('gagal bila awal barisnya tidak cocok', () {
+      expect(
+        () => _urai(isi, buangBaris: {_barisIsi + 3: 'يدعون:'}),
+        throwsArgumentError,
+      );
+    });
+
+    test('gagal bila nomor itu bukan awal paragraf di dalam kitab', () {
+      for (final baris in [6, _barisIsi + 4, 999]) {
+        expect(
+          () => _urai(isi, buangBaris: {baris: ''}),
+          throwsArgumentError,
+          reason: 'baris $baris',
+        );
+      }
+    });
   });
 
   group('halaman terpotong', () {
@@ -246,6 +300,36 @@ void main() {
       expect(satu('يحكي عن الله - عز وجل - أنه.'), 'يحكي عن الله عز وجل أنه.');
     });
 
+    test('tanda hubung doa tetap dibuang bila menempel ke tanda lain', () {
+      expect(
+        satu('قال رسول الله - صلى الله عليه وسلم -: لا.'),
+        'قال رسول الله ﷺ: لا.',
+      );
+      expect(
+        satu('قال: «أسباب رسول الله - صلى الله عليه وسلم -» .'),
+        'قال: «أسباب رسول الله ﷺ».',
+      );
+      expect(
+        satu('كان رسول الله- صلى الله عليه وسلم - يجمع.'),
+        'كان رسول الله ﷺ يجمع.',
+      );
+      expect(
+        satu('وعن أنس - رضي الله عنه -: أن. وعن جابر- رضي الله عنه - قال.'),
+        'وعن أنس رضي الله عنه: أن. وعن جابر رضي الله عنه قال.',
+      );
+      expect(
+        satu('بل من عند الله - عز وجل -»، وكان.'),
+        'بل من عند الله عز وجل»، وكان.',
+      );
+    });
+
+    test('kutip (( )), koma, dan titik koma Latin jadi tanda Arab', () {
+      expect(
+        satu('قال: ((إذا توضأ أحدكم , ثم لينثر ; فليوتر)) . ولمسلم ((توضأ)) .'),
+        'قال: «إذا توضأ أحدكم، ثم لينثر؛ فليوتر». ولمسلم «توضأ».',
+      );
+    });
+
     test('tanda hubung penyisipan biasa tidak diubah', () {
       expect(
         satu('الثلث كثير - أو كبير - إنك.'),
@@ -291,6 +375,23 @@ void main() {
       );
       expect(h.bab[1].judul, '277 - باب تحريم الغدر');
       expect(h.bab[1].segmen.single, startsWith('1577 - وعن واثلة بن الأسقع'));
+    });
+
+    test('\\n di «cari» dan «ganti» = batas paragraf', () {
+      final h = _urai(
+        '### | 3 - \n# قال رسول الله:\n# ((ويل للأعقاب من النار)) .\n'
+        '### | 39 - \n# ثم أمنا في ثوب.\n',
+        koreksi: const [
+          Koreksi(cari: 'رسول الله:\n«ويل', ganti: 'رسول الله: «ويل'),
+          Koreksi(cari: 'أمنا في ثوب.', ganti: 'أمنا في ثوب.\nوفي لفظ.'),
+        ],
+      );
+      expect(h.bab.single.judul, 'مقدمة');
+      expect(h.bab.single.segmen, [
+        '3 - قال رسول الله: «ويل للأعقاب من النار».',
+        '39 - ثم أمنا في ثوب.',
+        'وفي لفظ.',
+      ]);
     });
 
     test('gagal bila teks yang dicari tidak ada', () {
