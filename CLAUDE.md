@@ -50,7 +50,8 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | Konverter Wikisource: `buang_bagian` (regex judul) & `buang_baris` (nomor baris + awal teks yang harus cocok) | Perbaikan sumber tercatat & bisa diulang; gagal bila file sumber berubah |
 | Konverter: `isi_template` (isi template Qur'an yang hanya berisi nomor ayat, diambil dari halaman versi "templates=expand" yang disimpan) | Ayat tetap dari sumber, bukan diketik dari ingatan |
 | Konverter: `halaman` (gabung banyak sub-halaman Wikisource, revisi per halaman dicatat) & `level_bab` (sub-judul «فصل» jadi paragraf) | Kitab besar (Ighatsatul Lahfan: 48 halaman) tetap bisa diulang & diperiksa |
-| Konverter OpenITI (`tools/openiti_ke_json.dart`): berkas dikunci dengan SHA-256; `judul_lanjutan` (judul bab yang bersambung ke paragraf berikutnya), `ejaan`, dan `koreksi` (cari/ganti/alasan, harus ketemu tepat satu kali) di meta | Bisa diulang & diperiksa; tidak ada perubahan diam-diam |
+| Konverter OpenITI (`tools/openiti_ke_json.dart`): berkas dikunci dengan SHA-256; `judul_lanjutan` (judul bab yang bersambung ke paragraf berikutnya), `buang_baris` (paragraf penyunting: nomor baris + awal teks yang harus cocok), `ejaan` (kata utuh, dipakai lebih dulu), dan `koreksi` (cari/ganti/alasan, harus ketemu tepat satu kali; `\n` = batas paragraf) di meta | Bisa diulang & diperiksa; tidak ada perubahan diam-diam |
+| 'Umdatul Ahkam dibandingkan dengan enam cetakan lain. Yang diperbaiki: salah ketik teks digital, dan kata yang terpotong bila ada di cetakan lain. Bacaan yang didukung cetakan induknya (D1) dibiarkan. Kode cetakan (D1, DQ, Z, AT, FK, MQ) dijelaskan di `_konversi.pembanding` pada meta | Setiap perbaikan punya bukti; aturan lengkapnya di `data/SUMBER.md` |
 | Koreksi teks kitab hanya untuk salah ketik yang jelas, dengan bukti mushaf atau cetakan pembanding; perbedaan riwayat/naskah dibiarkan | Tidak "membetulkan" kitab dari ingatan |
 | Nomor bab yang tampil = nomor di judul bab bila judulnya bernomor (`nomorTampilBab`), bab tanpa nomor = "Mukadimah" | Lingkaran "71" untuk «70 - باب …» membingungkan |
 | Judul Wikisource tanpa isi digabung ke judul berikutnya ("A • B") | Tidak ada kata yang hilang (dicek dengan hitung kata) |
@@ -130,8 +131,7 @@ flutter build apk --release
 - **Tahap 7 — kitab tambahan (selesai di repo).** +7 kitab dari Wikisource: Al-Qawa'id Al-Arba',
   Nawaqidhul Islam, Kasyfu Asy-Syubuhat, Al-Aqidah Al-Wasithiyah, Lum'atul I'tiqad,
   Syarhus Sunnah (Al-Barbahari), Al-Kalim Ath-Thayyib. Total 10 kitab, 1969 segmen. 128 tes lulus.
-  Belum masuk: 'Umdatul Ahkam (Wikisource hanya 9 hadits, edisi modern) dan Riyadhus Shalihin
-  (teks Wikisource terlalu banyak salah ketik); keduanya ada di OpenITI, lihat di bawah.
+  'Umdatul Ahkam dan Riyadhus Shalihin di Wikisource tidak layak dipakai; diambil dari OpenITI, lihat di bawah.
 - **Kaze Dzikir** = aplikasi lain milik pemilik (kode di PC pemilik, `D:\Backup\Skil Android\dzikir_app`,
   bukan di GitHub). Menu "Kajian Al-Ihsan" berisi jadwal kajian + kitab yang dikaji. Kitab dari
   jadwal itu ditambahkan ke sini bila teksnya bebas hak cipta: **Ighatsatul Lahfan** (Ibnul Qayyim,
@@ -141,6 +141,10 @@ flutter build apk --release
   bagian "Catatan riset (2026-12-23)". Pemilik **menyetujui** OpenITI sebagai sumber:
   - **Riyadhus Shalihin** sudah masuk: mukadimah + 372 bab, 1896 hadits, 2884 segmen, 38 salah ketik
     diperbaiki (tercatat di meta). Total 12 kitab, 9199 segmen, 172 tes lulus.
-  - Berikutnya: **'Umdatul Ahkam** (matan saja, penjelasan kata milik penyunting dibuang).
+  - **'Umdatul Ahkam** sudah masuk: 82 bab, 430 hadits, 572 segmen, matan saja (518 paragraf
+    penjelasan penyunting dibuang), 61 salah ketik/bagian hilang diperbaiki (tercatat di meta).
+    Total 13 kitab, 9771 segmen, 183 tes lulus.
+  - Semua kitab klasik di jadwal kajian yang boleh dipakai sekarang sudah masuk. Sisanya kitab modern
+    (perlu izin tertulis) atau Tafsir As-Sa'di (menunggu 1 Januari 2028).
 - Ide berikutnya (belum disetujui): ekspor/cadangan tanda & catatan,
   rilis Play Store / F-Droid, serial video edukasi.

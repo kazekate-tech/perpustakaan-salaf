@@ -105,14 +105,6 @@ void main() {
     expect(judul.first['judul'], 'كتاب التوحيد');
   });
 
-  test(
-    'pencarian lintas kitab: "إنما الأعمال بالنيات" ketemu di Al-Arba\'in',
-    () {
-      final h = RepositoriKitab(db).cari('إنما الأعمال بالنيات');
-      expect(h.hasil.map((e) => e.kitab.id), contains('arbain-nawawiyah'));
-    },
-  );
-
   test('kitab berjudul bab nomor: hanya mukadimah yang tanpa nomor', () {
     final repo = RepositoriKitab(db);
     for (final k in repo.semuaKitab()) {
@@ -124,8 +116,8 @@ void main() {
     }
   });
 
-  test('12 kitab, tidak ada sisa format wiki di teks', () {
-    expect(db.select('SELECT COUNT(*) n FROM kitab').first['n'], 12);
+  test('13 kitab, tidak ada sisa format wiki di teks', () {
+    expect(db.select('SELECT COUNT(*) n FROM kitab').first['n'], 13);
     final sisa = db.select(
       "SELECT kitab_id, nomor FROM segmen WHERE teks_asli LIKE '%{{%' "
       "OR teks_asli LIKE '%[[%' OR teks_asli LIKE '%&nbsp;%' "
@@ -167,65 +159,93 @@ void main() {
     expect(ayat, greaterThanOrEqualTo(5));
   });
 
-  group('Riyadhus Shalihin', () {
-    List<String> kolom(String tabel, String kolom, String urut) => db
-        .select(
-          "SELECT $kolom FROM $tabel WHERE kitab_id = 'riyadhus-shalihin' "
-          'ORDER BY $urut',
-        )
-        .map((r) => r[kolom] as String)
-        .toList();
-    int? nomorDi(String teks, RegExp pola) {
-      final m = pola.firstMatch(teks);
-      return m == null ? null : int.parse(m.group(1)!);
-    }
+  List<String> kolom(String kitabId, String tabel, String kolom, String urut) =>
+      db
+          .select(
+            'SELECT $kolom FROM $tabel WHERE kitab_id = ? ORDER BY $urut',
+            [kitabId],
+          )
+          .map((r) => r[kolom] as String)
+          .toList();
+  int? nomorDi(String teks, RegExp pola) {
+    final m = pola.firstMatch(teks);
+    return m == null ? null : int.parse(m.group(1)!);
+  }
 
-    test('mukadimah, lalu bab 1 sampai 372 berurutan', () {
-      final judul = kolom('bab', 'judul', 'urutan');
-      expect(judul.first, 'مقدمة المؤلف الإمام النووي');
-      expect(
-        judul.skip(1).map((j) => nomorDi(j, RegExp(r'(?:^|• )(\d+) - باب '))),
-        List.generate(372, (i) => i + 1),
-      );
-    });
+  for (final (id, jumlahHadits) in [
+    ('riyadhus-shalihin', 1896),
+    ('umdatul-ahkam', 430),
+  ]) {
+    group('Dari OpenITI: $id', () {
+      List<String> judul() => kolom(id, 'bab', 'judul', 'urutan');
+      List<String> segmen() => kolom(id, 'segmen', 'teks_asli', 'nomor');
 
-    test('hadits 1 sampai 1896 lengkap dan berurutan', () {
-      final nomor = kolom(
-        'segmen',
-        'teks_asli',
-        'nomor',
-      ).map((t) => nomorDi(t, RegExp(r'^(\d+) - '))).whereType<int>().toList();
-      expect(nomor, List.generate(1896, (i) => i + 1));
-    });
+      test('hadits 1 sampai $jumlahHadits lengkap dan berurutan', () {
+        final nomor = segmen()
+            .map((t) => nomorDi(t, RegExp(r'^(\d+) - ')))
+            .whereType<int>()
+            .toList();
+        expect(nomor, List.generate(jumlahHadits, (i) => i + 1));
+      });
 
-    test('tidak ada sisa penanda OpenITI', () {
-      final sisa = kolom('segmen', 'teks_asli', 'nomor')
-          .followedBy(kolom('bab', 'judul', 'urutan'))
-          .where((t) => RegExp(r'[A-Za-z#~{}<>|%?]').hasMatch(t));
-      expect(sisa, isEmpty);
-    });
+      test('tidak ada sisa penanda OpenITI', () {
+        final sisa = judul()
+            .followedBy(segmen())
+            .where((t) => RegExp(r'[A-Za-z#~{}<>|%?]').hasMatch(t));
+        expect(sisa, isEmpty);
+      });
 
-    test('setiap perbaikan yang tercatat punya alasan dan sudah dipakai', () {
-      final meta = jsonDecode(
-        File('data/sumber/riyadhus-shalihin.meta.json').readAsStringSync(),
-      ) as Map<String, dynamic>;
-      final koreksi = ((meta['_konversi'] as Map)['koreksi'] as List)
-          .cast<Map<String, dynamic>>();
-      expect(koreksi, isNotEmpty);
-      final semua = [
-        ...kolom('bab', 'judul', 'urutan'),
-        ...kolom('segmen', 'teks_asli', 'nomor'),
-      ].join('\n');
-      for (final k in koreksi) {
-        expect(k['alasan'], isNotEmpty, reason: '${k['cari']}');
-        expect(semua, contains(k['ganti']));
-      }
+      test('setiap perbaikan yang tercatat punya alasan dan sudah dipakai', () {
+        final meta = jsonDecode(
+          File('data/sumber/$id.meta.json').readAsStringSync(),
+        ) as Map<String, dynamic>;
+        final koreksi = ((meta['_konversi'] as Map)['koreksi'] as List)
+            .cast<Map<String, dynamic>>();
+        expect(koreksi, isNotEmpty);
+        final semua = [...judul(), ...segmen()].join('\n');
+        for (final k in koreksi) {
+          expect(k['alasan'], isNotEmpty, reason: '${k['cari']}');
+          expect(semua, contains(k['ganti']));
+        }
+      });
     });
+  }
 
-    test('hadits niat ketemu lewat pencarian', () {
-      final h = RepositoriKitab(db).cari('إنما الأعمال بالنيات');
-      expect(h.hasil.map((e) => e.kitab.id), contains('riyadhus-shalihin'));
-    });
+  test('Riyadhus Shalihin: mukadimah, lalu bab 1 sampai 372 berurutan', () {
+    final judul = kolom('riyadhus-shalihin', 'bab', 'judul', 'urutan');
+    expect(judul.first, 'مقدمة المؤلف الإمام النووي');
+    expect(
+      judul.skip(1).map((j) => nomorDi(j, RegExp(r'(?:^|• )(\d+) - باب '))),
+      List.generate(372, (i) => i + 1),
+    );
+  });
+
+  test("'Umdatul Ahkam: 82 bab, dari mukadimah sampai bab terakhir", () {
+    final judul = kolom('umdatul-ahkam', 'bab', 'judul', 'urutan');
+    expect(judul, hasLength(82));
+    expect(judul.take(3), [
+      'مقدمة المؤلف',
+      'كتاب الطهارة',
+      'باب دخول الخلاء والاستطابة',
+    ]);
+    expect(judul.last, 'باب بيع المدبر');
+  });
+
+  test("'Umdatul Ahkam: hanya matan, tanpa tulisan penyunting modern", () {
+    final segmen = kolom('umdatul-ahkam', 'segmen', 'teks_asli', 'nomor');
+    final penyunting = RegExp(
+      r'السمسار هو متولي البيع|هي المعاملة على الأرض ببعض|أن تضع المرأة ولدها|'
+      r'قال المصنف|"|(?<![\u0621-\u064A])أه(?![\u0621-\u064A])',
+    );
+    expect(segmen.where(penyunting.hasMatch), isEmpty);
+  });
+
+  test('hadits niat ketemu lewat pencarian di tiga kitab hadits', () {
+    final h = RepositoriKitab(db).cari('إنما الأعمال بالنيات');
+    expect(
+      h.hasil.map((e) => e.kitab.id),
+      containsAll(['arbain-nawawiyah', 'riyadhus-shalihin', 'umdatul-ahkam']),
+    );
   });
 
   test('pencarian lintas kitab: التوحيد ada di banyak kitab', () {
