@@ -54,6 +54,34 @@ void main() {
     expect(repo.daftarBab('tidak-ada'), isEmpty);
   });
 
+  group('nomor bab yang ditampilkan', () {
+    List<int?> nomor(List<String> judul) => nomorTampilBab([
+      for (final (i, j) in judul.indexed)
+        Bab(id: i, urutan: i + 1, judul: j, jumlahSegmen: 1),
+    ]);
+
+    test('judul tanpa nomor: nomor urut', () {
+      expect(nomor(['مقدمة المؤلف', 'الباب الأول', 'الباب الثاني (1)']), [
+        1,
+        2,
+        3,
+      ]);
+    });
+
+    test('judul bernomor: ikut nomor di judul, mukadimah tanpa nomor', () {
+      expect(
+        nomor([
+          'مقدمة المؤلف',
+          '1 - باب الإخلاص',
+          'كتاب الأدب • 84 - باب الحياء',
+        ]),
+        [null, 1, 84],
+      );
+    });
+
+    test('tidak ada bab', () => expect(nomor([]), isEmpty));
+  });
+
   test('teks wafat', () {
     expect(teksWafat(676, 1277), 'w. 676 H / 1277 M');
     expect(teksWafat(676, null), 'w. 676 H');

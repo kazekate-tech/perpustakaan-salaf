@@ -16,8 +16,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:perpustakaan_salaf/data/kitab_data.dart';
-
+import 'src/tulis_kitab.dart';
 import 'src/wikisource.dart';
 
 void main(List<String> args) {
@@ -66,25 +65,5 @@ void main(List<String> args) {
     stderr.writeln('PERINGATAN: $p');
   }
 
-  final kitab = {
-    ...meta,
-    'bab': [
-      for (final b in hasil.bab) {'judul': b.judul, 'segmen': b.segmen},
-    ],
-  };
-  try {
-    KitabData.fromJson(kitab, asal: fileMeta.path); // periksa format
-  } on DataKitabTidakValid catch (e) {
-    stderr.writeln('GAGAL: ${e.pesan}');
-    exitCode = 1;
-    return;
-  }
-  final out = File('data/kitab/${meta['id']}.json');
-  out.writeAsStringSync(
-    '${const JsonEncoder.withIndent('  ').convert(kitab)}\n',
-  );
-  final jumlahSegmen = hasil.bab.fold<int>(0, (n, b) => n + b.segmen.length);
-  stdout.writeln(
-    'Selesai: ${hasil.bab.length} bab, $jumlahSegmen segmen → ${out.path}',
-  );
+  tulisKitab(meta, hasil.bab, asal: fileMeta.path);
 }

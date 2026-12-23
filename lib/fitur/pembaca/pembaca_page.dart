@@ -42,6 +42,7 @@ class _PembacaPageState extends State<PembacaPage> {
   final _gulir = ScrollController();
   final _kunci = <int, GlobalKey>{};
   late List<Bab> _semuaBab;
+  late List<int?> _nomorBab;
   late int _indeks;
   late List<Segmen> _segmen;
   late List<String> _sorot = widget.sorot;
@@ -57,6 +58,7 @@ class _PembacaPageState extends State<PembacaPage> {
     if (_siap) return;
     _siap = true;
     _semuaBab = _layanan.kitab.daftarBab(widget.kitab.id);
+    _nomorBab = nomorTampilBab(_semuaBab);
     _indeks = _semuaBab.indexWhere((b) => b.id == widget.babId);
     if (_indeks < 0) _indeks = 0;
     _muatTanda();
@@ -131,6 +133,14 @@ class _PembacaPageState extends State<PembacaPage> {
     _layanan.pengguna.simpanCatatan(widget.kitab.id, nomor, hasil);
     setState(_muatTanda);
     _kabari(hasil.trim().isEmpty ? 'Catatan dihapus' : 'Catatan disimpan');
+  }
+
+  /// "Bab 70 dari 372", atau "Mukadimah" untuk bab tanpa nomor.
+  String get _letakBab {
+    final nomor = _nomorBab.elementAtOrNull(_indeks);
+    return nomor == null
+        ? 'Mukadimah'
+        : 'Bab $nomor dari ${_nomorBab.whereType<int>().length}';
   }
 
   void _pindahBab(int arah) {
@@ -251,7 +261,7 @@ class _PembacaPageState extends State<PembacaPage> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        'Bab ${_indeks + 1} dari ${_semuaBab.length}',
+                        _letakBab,
                         style: TextStyle(color: warnaRedup(context)),
                       ),
                     ),

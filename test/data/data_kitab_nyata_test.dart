@@ -1,4 +1,5 @@
 // Memeriksa semua kitab sungguhan di folder data/ (bukan data uji).
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -112,8 +113,19 @@ void main() {
     },
   );
 
-  test('11 kitab, tidak ada sisa format wiki di teks', () {
-    expect(db.select('SELECT COUNT(*) n FROM kitab').first['n'], 11);
+  test('kitab berjudul bab nomor: hanya mukadimah yang tanpa nomor', () {
+    final repo = RepositoriKitab(db);
+    for (final k in repo.semuaKitab()) {
+      expect(
+        nomorTampilBab(repo.daftarBab(k.id)).skip(1),
+        isNot(contains(null)),
+        reason: k.id,
+      );
+    }
+  });
+
+  test('12 kitab, tidak ada sisa format wiki di teks', () {
+    expect(db.select('SELECT COUNT(*) n FROM kitab').first['n'], 12);
     final sisa = db.select(
       "SELECT kitab_id, nomor FROM segmen WHERE teks_asli LIKE '%{{%' "
       "OR teks_asli LIKE '%[[%' OR teks_asli LIKE '%&nbsp;%' "
@@ -122,19 +134,22 @@ void main() {
     expect(sisa, isEmpty, reason: '$sisa');
   });
 
-  test('Ighatsatul Lahfan: 48 bab berurutan dari mukadimah sampai bab 13 (34)', () {
-    final bab = db
-        .select(
-          "SELECT judul FROM bab WHERE kitab_id = 'ighatsatul-lahfan' ORDER BY urutan",
-        )
-        .map((r) => r['judul'] as String)
-        .toList();
-    expect(bab, hasLength(48));
-    expect(bab.first, 'مقدمة المؤلف');
-    expect(bab[1], startsWith('الباب الأول'));
-    expect(bab.last, 'الباب الثالث عشر (34)');
-    expect(bab.where((j) => j.contains('=')), isEmpty);
-  });
+  test(
+    'Ighatsatul Lahfan: 48 bab berurutan dari mukadimah sampai bab 13 (34)',
+    () {
+      final bab = db
+          .select(
+            "SELECT judul FROM bab WHERE kitab_id = 'ighatsatul-lahfan' ORDER BY urutan",
+          )
+          .map((r) => r['judul'] as String)
+          .toList();
+      expect(bab, hasLength(48));
+      expect(bab.first, 'مقدمة المؤلف');
+      expect(bab[1], startsWith('الباب الأول'));
+      expect(bab.last, 'الباب الثالث عشر (34)');
+      expect(bab.where((j) => j.contains('=')), isEmpty);
+    },
+  );
 
   test('Nawaqidhul Islam: 10 pembatal, ayat tampil dalam ﴿ ﴾', () {
     final bab = db.select(
@@ -150,6 +165,67 @@ void main() {
                 .first['n']
             as int;
     expect(ayat, greaterThanOrEqualTo(5));
+  });
+
+  group('Riyadhus Shalihin', () {
+    List<String> kolom(String tabel, String kolom, String urut) => db
+        .select(
+          "SELECT $kolom FROM $tabel WHERE kitab_id = 'riyadhus-shalihin' "
+          'ORDER BY $urut',
+        )
+        .map((r) => r[kolom] as String)
+        .toList();
+    int? nomorDi(String teks, RegExp pola) {
+      final m = pola.firstMatch(teks);
+      return m == null ? null : int.parse(m.group(1)!);
+    }
+
+    test('mukadimah, lalu bab 1 sampai 372 berurutan', () {
+      final judul = kolom('bab', 'judul', 'urutan');
+      expect(judul.first, 'مقدمة المؤلف الإمام النووي');
+      expect(
+        judul.skip(1).map((j) => nomorDi(j, RegExp(r'(?:^|• )(\d+) - باب '))),
+        List.generate(372, (i) => i + 1),
+      );
+    });
+
+    test('hadits 1 sampai 1896 lengkap dan berurutan', () {
+      final nomor = kolom(
+        'segmen',
+        'teks_asli',
+        'nomor',
+      ).map((t) => nomorDi(t, RegExp(r'^(\d+) - '))).whereType<int>().toList();
+      expect(nomor, List.generate(1896, (i) => i + 1));
+    });
+
+    test('tidak ada sisa penanda OpenITI', () {
+      final sisa = kolom('segmen', 'teks_asli', 'nomor')
+          .followedBy(kolom('bab', 'judul', 'urutan'))
+          .where((t) => RegExp(r'[A-Za-z#~{}<>|%?]').hasMatch(t));
+      expect(sisa, isEmpty);
+    });
+
+    test('setiap perbaikan yang tercatat punya alasan dan sudah dipakai', () {
+      final meta = jsonDecode(
+        File('data/sumber/riyadhus-shalihin.meta.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final koreksi = ((meta['_konversi'] as Map)['koreksi'] as List)
+          .cast<Map<String, dynamic>>();
+      expect(koreksi, isNotEmpty);
+      final semua = [
+        ...kolom('bab', 'judul', 'urutan'),
+        ...kolom('segmen', 'teks_asli', 'nomor'),
+      ].join('\n');
+      for (final k in koreksi) {
+        expect(k['alasan'], isNotEmpty, reason: '${k['cari']}');
+        expect(semua, contains(k['ganti']));
+      }
+    });
+
+    test('hadits niat ketemu lewat pencarian', () {
+      final h = RepositoriKitab(db).cari('إنما الأعمال بالنيات');
+      expect(h.hasil.map((e) => e.kitab.id), contains('riyadhus-shalihin'));
+    });
   });
 
   test('pencarian lintas kitab: التوحيد ada di banyak kitab', () {

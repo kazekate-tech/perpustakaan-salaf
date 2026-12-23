@@ -68,9 +68,15 @@ class TentangPage extends StatelessWidget {
           for (final k in semua) _KartuSumber(kitab: k),
           const _Judul('Lisensi teks'),
           SelectableText(
-            'Teks kitab diambil dari Wikisource Arab (ar.wikisource.org) dan '
-            'berlisensi Creative Commons Attribution-ShareAlike 4.0 '
-            '(CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/\n'
+            'Teks kitab diambil dari dua sumber (sumber tiap kitab tertulis '
+            'pada kartu di atas):\n'
+            '• Wikisource Arab (ar.wikisource.org), berlisensi Creative '
+            'Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0): '
+            'https://creativecommons.org/licenses/by-sa/4.0/\n'
+            '• OpenITI (github.com/OpenITI), berlisensi Creative Commons '
+            'Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0), '
+            'hanya untuk pemakaian non-komersial: '
+            'https://creativecommons.org/licenses/by-nc-sa/4.0/\n'
             'Matan kitab karya ulama yang wafat berabad-abad lalu adalah milik '
             'umum (domain publik). Perubahan yang kami lakukan dicatat pada '
             'lisensi tiap kitab di atas.',

@@ -50,6 +50,19 @@ class Bab {
   final int jumlahSegmen;
 }
 
+final _nomorDiJudul = RegExp(r'(?:^|• )(\d+) - ');
+
+/// Nomor tiap bab untuk ditampilkan. Kitab yang judul babnya sudah bernomor
+/// («70 - باب …») memakai nomor itu, dan bab tanpa nomor (mukadimah) → null.
+/// Kitab lain memakai nomor urut.
+List<int?> nomorTampilBab(List<Bab> bab) {
+  final nomor = [
+    for (final b in bab)
+      int.tryParse(_nomorDiJudul.firstMatch(b.judul)?.group(1) ?? ''),
+  ];
+  return nomor.any((n) => n != null) ? nomor : [for (final b in bab) b.urutan];
+}
+
 class Segmen {
   const Segmen({required this.nomor, required this.teks});
   final int nomor;

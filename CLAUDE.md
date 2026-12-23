@@ -50,6 +50,9 @@ Aplikasi Android (Flutter) berisi kitab-kitab ulama salaf, bisa dibaca 100% offl
 | Konverter Wikisource: `buang_bagian` (regex judul) & `buang_baris` (nomor baris + awal teks yang harus cocok) | Perbaikan sumber tercatat & bisa diulang; gagal bila file sumber berubah |
 | Konverter: `isi_template` (isi template Qur'an yang hanya berisi nomor ayat, diambil dari halaman versi "templates=expand" yang disimpan) | Ayat tetap dari sumber, bukan diketik dari ingatan |
 | Konverter: `halaman` (gabung banyak sub-halaman Wikisource, revisi per halaman dicatat) & `level_bab` (sub-judul «فصل» jadi paragraf) | Kitab besar (Ighatsatul Lahfan: 48 halaman) tetap bisa diulang & diperiksa |
+| Konverter OpenITI (`tools/openiti_ke_json.dart`): berkas dikunci dengan SHA-256; `judul_lanjutan` (judul bab yang bersambung ke paragraf berikutnya), `ejaan`, dan `koreksi` (cari/ganti/alasan, harus ketemu tepat satu kali) di meta | Bisa diulang & diperiksa; tidak ada perubahan diam-diam |
+| Koreksi teks kitab hanya untuk salah ketik yang jelas, dengan bukti mushaf atau cetakan pembanding; perbedaan riwayat/naskah dibiarkan | Tidak "membetulkan" kitab dari ingatan |
+| Nomor bab yang tampil = nomor di judul bab bila judulnya bernomor (`nomorTampilBab`), bab tanpa nomor = "Mukadimah" | Lingkaran "71" untuk «70 - باب …» membingungkan |
 | Judul Wikisource tanpa isi digabung ke judul berikutnya ("A • B") | Tidak ada kata yang hilang (dicek dengan hitung kata) |
 | Tiap kitab baru dicek: hitungan kata JSON = hitungan kata sumber | Bukti tidak ada teks yang hilang/terpotong |
 | Ikon dibuat lewat golden test (`test_pratinjau/ikon_test.dart`) lalu `python3 tools/buat_ikon.py` | Kaligrafi «كتب» dibentuk benar oleh Flutter + Amiri |
@@ -82,6 +85,7 @@ data/sumber/               teks mentah dari sumber + <id>.meta.json (bahan konve
 data/SUMBER.md             sumber & lisensi tiap kitab/font (wajib; dicek tes)
 tools/build_db.dart        skrip impor JSON → assets/db/kitab.db
 tools/wikisource_ke_json.dart  konversi wikitext Wikisource → data/kitab/<id>.json
+tools/openiti_ke_json.dart  konversi teks OpenITI → data/kitab/<id>.json
 docs/superpowers/          desain & rencana per tahap
 .github/workflows/         build APK otomatis
 ```

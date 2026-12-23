@@ -3,7 +3,7 @@
 Aplikasi Android perpustakaan digital kitab-kitab ulama salaf yang bisa dibaca
 **offline**. Gratis dan non-komersial.
 
-> Status: **Tahap 7** — 11 kitab, pencarian, tanda & catatan, halaman Tentang, ikon. Kunci rilis: lihat `docs/PANDUAN-KUNCI-RILIS.md`.
+> Status: **Tahap 7** — 12 kitab, pencarian, tanda & catatan, halaman Tentang, ikon. Kunci rilis: lihat `docs/PANDUAN-KUNCI-RILIS.md`.
 
 ## Cara mengunduh APK (dari HP)
 
@@ -35,4 +35,5 @@ Lihat `data/SUMBER.md` bagian "Cara konversi". Ringkasnya:
 3. `dart run tools/wikisource_ke_json.dart data/sumber/<id>.meta.json`
 4. Catat sumber & lisensinya di `data/SUMBER.md`, lalu `dart run tools/build_db.dart`.
 
-Teks kitab dari Wikisource berlisensi CC BY-SA 4.0.
+Teks kitab dari Wikisource berlisensi CC BY-SA 4.0. Teks dari OpenITI (alatnya
+`tools/openiti_ke_json.dart`) berlisensi CC BY-NC-SA 4.0, hanya untuk non-komersial.

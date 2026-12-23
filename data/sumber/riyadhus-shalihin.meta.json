@@ -1,0 +1,224 @@
+{
+  "_konversi": {
+    "dari": "openiti",
+    "berkas": "https://raw.githubusercontent.com/OpenITI/0700AH/392e5507e87835ec4ecde5bb7845010074dea245/data/0676Nawawi/0676Nawawi.RiyadSalihin/0676Nawawi.RiyadSalihin.Shamela0002348-ara5",
+    "sha256": "a601cbcb6b1846c00f10e9fb38377bb1609fe664d90fe01f1506aa9c10d5d88e",
+    "mulai": "مقدمة المؤلف الإمام النووي",
+    "judul_lanjutan": [
+      70,
+      109,
+      165,
+      168,
+      207,
+      239,
+      255,
+      305,
+      328
+    ],
+    "ejaan": {
+      "الرحمان": "الرحمن"
+    },
+    "koreksi": [
+      {
+        "cari": "وعن وائلة بن الأسقع",
+        "ganti": "وعن واثلة بن الأسقع",
+        "alasan": "H.1577, nama sahabat; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush), juga h.843 dan h.939 di edisi ini"
+      },
+      {
+        "cari": "وأسر كلمة خفيفة",
+        "ganti": "وأسر كلمة خفية",
+        "alasan": "H.528; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "إن كنا ننظر إلى الهلال",
+        "ganti": "إن كنا لننظر إلى الهلال",
+        "alasan": "H.491; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "فلبث ليالي ثم خطبها",
+        "ganti": "فلبثت ليالي ثم خطبها",
+        "alasan": "H.685, yang bercerita Umar sendiri; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "عضوا منه في النار",
+        "ganti": "عضوا منه من النار",
+        "alasan": "H.1358; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "لا تنسانا يا أخي",
+        "ganti": "لا تنسنا يا أخي",
+        "alasan": "H.713; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush), juga h.373 di edisi ini"
+      },
+      {
+        "cari": "فيأت بضمير الجمع",
+        "ganti": "فيأتي بضمير الجمع",
+        "alasan": "Awal bab 132; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "وسييء الأسقام",
+        "ganti": "وسيئ الأسقام",
+        "alasan": "H.1484, ejaan"
+      },
+      {
+        "cari": "«وقليل ماهم»",
+        "ganti": "«وقليل ما هم»",
+        "alasan": "H.464, dua kata menempel; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "من التنورحتى آتي",
+        "ganti": "من التنور حتى آتي",
+        "alasan": "H.519, dua kata menempel; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "هلكت بنوإسرائيل",
+        "ganti": "هلكت بنو إسرائيل",
+        "alasan": "H.1643, dua kata menempel; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "227 - باب تحريم الغدر",
+        "ganti": "277 - باب تحريم الغدر",
+        "alasan": "Nomor bab: letaknya di antara bab 276 dan 278"
+      },
+      {
+        "cari": "فتمعر رسول الله ﷺ لما رأى",
+        "ganti": "فتمعر وجه رسول الله ﷺ لما رأى",
+        "alasan": "H.171, satu kata hilang; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "ما تهون علينا مصائب الدنيا",
+        "ganti": "ما تهون به علينا مصائب الدنيا",
+        "alasan": "H.833, satu kata hilang; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "أنك لا تعود! فقال",
+        "ganti": "أنك لا تعود ثم تعود! فقال",
+        "alasan": "H.1020, dua kata hilang; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "ويأخذ بالذنب، قد غفرت لعبدي",
+        "ganti": "ويأخذ بالذنب، ثم عاد فأذنب، فقال: أي رب اغفر لي ذنبي، فقال تبارك وتعالى: أذنب عبدي ذنبا، فعلم أن له ربا يغفر الذنب، ويأخذ بالذنب، قد غفرت لعبدي",
+        "alasan": "H.421, pengulangan ketiga hilang; teks dari cetakan Ar-Risalah, sama di ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "﴿فأنجينا الذين ينهون عن السوء",
+        "ganti": "﴿أنجينا الذين ينهون عن السوء",
+        "alasan": "Al-A'raf 165; mushaf, juga cetakan Ar-Risalah"
+      },
+      {
+        "cari": "﴿وتوبوا إلى الله جميعا أيها المؤمنون",
+        "ganti": "﴿وتوبوا إلى الله جميعا أيه المؤمنون",
+        "alasan": "An-Nur 31; mushaf, juga awal bab 2 di edisi ini"
+      },
+      {
+        "cari": "بعض يوم فاسئل العادين",
+        "ganti": "بعض يوم فاسأل العادين",
+        "alasan": "Al-Mu'minun 113, ejaan hamzah; ketiga cetakan pembanding (Ar-Risalah, Dar Al-Fikr, edisi Hammush)"
+      },
+      {
+        "cari": "وأصحاب المشئمة ما أصحاب المشئمة",
+        "ganti": "وأصحاب المشأمة ما أصحاب المشأمة",
+        "alasan": "Al-Waqi'ah 9, ejaan hamzah; mushaf"
+      },
+      {
+        "cari": "إن أخذه أليم شديد? [هود",
+        "ganti": "إن أخذه أليم شديد﴾ [هود",
+        "alasan": "Tanda tutup ayat rusak"
+      },
+      {
+        "cari": "وأعرض عن الجاهلين﴾ [الأعراف: 198]",
+        "ganti": "وأعرض عن الجاهلين﴾ [الأعراف: 199]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "وتقلبك في الساجدين﴾ [الشعراء: 219 - 220]",
+        "ganti": "وتقلبك في الساجدين﴾ [الشعراء: 218 - 219]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "في الأرض ولا في السماء﴾ [آل عمران: 6]",
+        "ganti": "في الأرض ولا في السماء﴾ [آل عمران: 5]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "عليك القرآن لتشقى﴾ [طه: 1]",
+        "ganti": "عليك القرآن لتشقى﴾ [طه: 1 - 2]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "إنا كنا فاعلين﴾ [الأنبياء: 103]",
+        "ganti": "إنا كنا فاعلين﴾ [الأنبياء: 104]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "يحاسبكم به الله﴾ الآية [البقرة: 283]",
+        "ganti": "يحاسبكم به الله﴾ الآية [البقرة: 284]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "وتواصوا بالصبر﴾ [العصر: 1 - 2]",
+        "ganti": "وتواصوا بالصبر﴾ [العصر: 1 - 3]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "لبئس ما كانوا يفعلون﴾ [المائدة: 78]",
+        "ganti": "لبئس ما كانوا يفعلون﴾ [المائدة: 78 - 79]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "ولا يحض على طعام المسكين﴾ [الماعون: 6]",
+        "ganti": "ولا يحض على طعام المسكين﴾ [الماعون: 1 - 3]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "لسريع العقاب وإنه لغفور رحيم﴾ [الأعراف: 166]",
+        "ganti": "لسريع العقاب وإنه لغفور رحيم﴾ [الأعراف: 167]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "وتضحكون ولا تبكون﴾ [النجم: 59]",
+        "ganti": "وتضحكون ولا تبكون﴾ [النجم: 59 - 60]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "وتعاونوا على البر والتقوى﴾ [المائدة: 20]",
+        "ganti": "وتعاونوا على البر والتقوى﴾ [المائدة: 2]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "إن أكرمكم عند الله أتقاكم﴾ [الحجرات: 12]",
+        "ganti": "إن أكرمكم عند الله أتقاكم﴾ [الحجرات: 13]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "وإنا إلى ربنا لمنقلبون﴾ [الزخرف: 12 - 13]",
+        "ganti": "وإنا إلى ربنا لمنقلبون﴾ [الزخرف: 12 - 14]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "إن ربك لبالمرصاد﴾ [الفجر: 16]",
+        "ganti": "إن ربك لبالمرصاد﴾ [الفجر: 14]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "كنتم خير أمة أخرجت للناس﴾ [البقرة: 110]",
+        "ganti": "كنتم خير أمة أخرجت للناس﴾ [آل عمران: 110]",
+        "alasan": "Nomor ayat; mushaf"
+      },
+      {
+        "cari": "حتى بلغ ﴿يعملون﴾ [النور: 16]",
+        "ganti": "حتى بلغ ﴿يعملون﴾ [السجدة: 16 - 17]",
+        "alasan": "Nomor ayat; mushaf"
+      }
+    ]
+  },
+  "id": "riyadhus-shalihin",
+  "kategori": "hadits",
+  "judul_ar": "رياض الصالحين",
+  "judul_id": "Riyadhus Shalihin",
+  "penulis_ar": "أبو زكريا يحيى بن شرف النووي",
+  "penulis_id": "Imam An-Nawawi",
+  "wafat_h": 676,
+  "wafat_m": 1277,
+  "sumber": "OpenITI (korpus teks Islam klasik), berkas 0676Nawawi.RiyadSalihin.Shamela0002348-ara5, versi 392e5507 (8 Desember 2026): https://github.com/OpenITI/0700AH. Dasar teks: cetakan Dar Ibn Katsir, Damaskus-Beirut, 1428 H/2007 M, tahqiq Dr. Mahir Yasin Al-Fahl, yang mempersilakan siapa pun mencetaknya secara gratis untuk amal.",
+  "lisensi": "CC BY-NC-SA 4.0 (OpenITI; hanya untuk pemakaian non-komersial); matan aslinya domain publik. Diubah: kata pengantar dan catatan kaki penyunting tidak disertakan, tanda baca dirapikan, ejaan «الرحمان» menjadi «الرحمن», dan 38 salah ketik diperbaiki berdasarkan mushaf dan tiga cetakan lain (daftarnya di data/sumber/riyadhus-shalihin.meta.json)."
+}

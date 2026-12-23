@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:perpustakaan_salaf/core/teks_arab.dart';
+import 'package:perpustakaan_salaf/data/kitab_data.dart';
 import 'package:perpustakaan_salaf/data/layanan.dart';
 import 'package:perpustakaan_salaf/fitur/tentang/tentang_page.dart';
 import 'package:perpustakaan_salaf/data/repositori_pengguna.dart';
@@ -24,6 +25,32 @@ Future<void> _bukaBab1(WidgetTester t) async {
   await t.tap(find.text('الباب الأول'));
   await t.pumpAndSettle();
 }
+
+/// Kitab yang judul babnya sudah bernomor sendiri (seperti Riyadhus Shalihin).
+final _kitabBernomor = KitabData.fromJson({
+  'id': 'kitab-bernomor',
+  'kategori': 'fiqih',
+  'judul_ar': 'كتاب مرقم',
+  'judul_id': 'Kitab Bernomor',
+  'penulis_ar': 'مؤلف الاختبار',
+  'penulis_id': 'Penulis Uji',
+  'sumber': 'Data uji buatan sendiri',
+  'lisensi': 'Domain publik',
+  'bab': [
+    {
+      'judul': 'مقدمة المؤلف',
+      'segmen': ['نص المقدمة'],
+    },
+    {
+      'judul': '1 - باب أول',
+      'segmen': ['نص الباب الأول'],
+    },
+    {
+      'judul': 'كتاب الأدب • 2 - باب ثان',
+      'segmen': ['نص الباب الثاني'],
+    },
+  ],
+}, asal: 'kitab-bernomor');
 
 bool _aktif(WidgetTester t, String key) =>
     t.widget<ButtonStyleButton>(find.byKey(Key(key))).onPressed != null;
@@ -105,6 +132,33 @@ void main() {
         );
       },
     );
+
+    testWidgets('judul bab bernomor: nomor yang tampil sama dengan di judul', (
+      t,
+    ) async {
+      await bukaAplikasi(t, layananUji(tambahan: [_kitabBernomor]));
+      await t.tap(find.text('Fiqih'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('كتاب مرقم'));
+      await t.pumpAndSettle();
+      expect(find.widgetWithText(CircleAvatar, '1'), findsOneWidget);
+      expect(find.widgetWithText(CircleAvatar, '2'), findsOneWidget);
+      expect(find.widgetWithText(CircleAvatar, '3'), findsNothing);
+
+      await t.tap(find.text('مقدمة المؤلف'));
+      await t.pumpAndSettle();
+      expect(find.text('Mukadimah'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(find.text('Lanjutkan membaca (mukadimah)'), findsOneWidget);
+
+      await t.tap(find.text('كتاب الأدب • 2 - باب ثان'));
+      await t.pumpAndSettle();
+      expect(find.text('Bab 2 dari 2'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(find.text('Lanjutkan membaca (bab 2)'), findsOneWidget);
+    });
 
     testWidgets('ukuran huruf dan font bisa diubah, dan tersimpan', (t) async {
       final pengguna = RepositoriPengguna(sqlite3.openInMemory());
@@ -435,6 +489,15 @@ void main() {
             .first,
       );
       expect(find.textContaining('SIL Open Font License'), findsOneWidget);
+      // Kedua sumber teks disebut beserta alamat lisensinya.
+      for (final lisensi in [
+        'Wikisource Arab (ar.wikisource.org)',
+        'https://creativecommons.org/licenses/by-sa/4.0/',
+        'OpenITI (github.com/OpenITI)',
+        'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+      ]) {
+        expect(find.textContaining(lisensi), findsOneWidget, reason: lisensi);
+      }
     });
 
     test('versiAplikasi sama dengan version di pubspec.yaml', () {

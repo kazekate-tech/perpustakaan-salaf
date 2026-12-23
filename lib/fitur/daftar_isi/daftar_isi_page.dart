@@ -36,6 +36,10 @@ class _DaftarIsiPageState extends State<DaftarIsiPage> {
     final babLanjut = posisi == null
         ? null
         : layanan.kitab.babDenganNomor(kitab.id, posisi.nomor);
+    final nomorBab = nomorTampilBab(bab);
+    final nomorLanjut = babLanjut == null
+        ? null
+        : nomorBab[bab.indexWhere((b) => b.id == babLanjut.id)];
 
     return Scaffold(
       appBar: AppBar(
@@ -75,7 +79,11 @@ class _DaftarIsiPageState extends State<DaftarIsiPage> {
                     key: const Key('lanjutkan-kitab'),
                     onPressed: () => _baca(babLanjut.id, nomor: posisi!.nomor),
                     icon: const Icon(Icons.auto_stories),
-                    label: Text('Lanjutkan membaca (bab ${babLanjut.urutan})'),
+                    label: Text(
+                      nomorLanjut == null
+                          ? 'Lanjutkan membaca (mukadimah)'
+                          : 'Lanjutkan membaca (bab $nomorLanjut)',
+                    ),
                   ),
                 ],
               ],
@@ -88,12 +96,14 @@ class _DaftarIsiPageState extends State<DaftarIsiPage> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ),
-          for (final b in bab)
+          for (final (i, b) in bab.indexed)
             ListTile(
               leading: CircleAvatar(
                 backgroundColor: WarnaSalaf.emas.withValues(alpha: 0.2),
                 foregroundColor: warnaAksen(context),
-                child: Text('${b.urutan}'),
+                child: nomorBab[i] == null
+                    ? const Icon(Icons.menu_book, size: 20)
+                    : Text('${nomorBab[i]}'),
               ),
               title: TeksArab(b.judul, style: const TextStyle(fontSize: 20)),
               subtitle: Text('${b.jumlahSegmen} paragraf'),

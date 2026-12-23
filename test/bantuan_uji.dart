@@ -12,7 +12,8 @@ import 'package:perpustakaan_salaf/data/repositori_pengguna.dart';
 import 'package:perpustakaan_salaf/main.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-Database databaseUji() {
+/// [tambahan]: kitab lain selain kitab uji bawaan.
+Database databaseUji({List<KitabData> tambahan = const []}) {
   final kategori =
       (jsonDecode(File('data/kategori.json').readAsStringSync()) as List)
           .map((e) => KategoriData.fromJson(e as Map<String, dynamic>))
@@ -23,13 +24,16 @@ Database databaseUji() {
     asal: 'kitab_uji.json',
   );
   final db = sqlite3.openInMemory();
-  imporKitab(db, kategori, [kitab]);
+  imporKitab(db, kategori, [kitab, ...tambahan]);
   return db;
 }
 
 /// Layanan lengkap (kitab uji + user.db kosong di memori).
-Layanan layananUji({RepositoriPengguna? pengguna}) => Layanan(
-  kitab: RepositoriKitab(databaseUji()),
+Layanan layananUji({
+  RepositoriPengguna? pengguna,
+  List<KitabData> tambahan = const [],
+}) => Layanan(
+  kitab: RepositoriKitab(databaseUji(tambahan: tambahan)),
   pengguna: pengguna ?? RepositoriPengguna(sqlite3.openInMemory()),
 );
 

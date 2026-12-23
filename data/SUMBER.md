@@ -20,7 +20,7 @@ Aplikasi ini **gratis dan non-komersial**.
 | Al-Kalim Ath-Thayyib (Kumpulan Dzikir & Doa) — Syaikhul Islam Ibnu Taimiyah (w. 728 H) | `kalim-thayyib` | Wikisource Arab «الكلم الطيب», [revisi 113299](https://ar.wikisource.org/w/index.php?oldid=113299) (27 Maret 2010). File asli: `sumber/wikisource/kalim-thayyib.wiki` (SHA1 `cb56ca6291685e75942bdf1c90270df484bf6bca`) | CC BY-SA 4.0 | ✅ Dipakai. Kurung siku [ ] apa adanya dari sumber. |
 | Ighatsatul Lahfan min Mashayidisy Syaithan — Imam Ibnul Qayyim (w. 751 H) | `ighatsatul-lahfan` | Wikisource Arab «إغاثة اللهفان» ([indeks revisi 22318](https://ar.wikisource.org/w/index.php?oldid=22318)) + 48 sub-halaman (mukadimah, bab 1–13, bab 13 bagian 1–34). Nomor revisi tiap halaman tercatat di `sumber/ighatsatul-lahfan.meta.json`; file asli di `sumber/wikisource/ighatsatul-lahfan/`. | CC BY-SA 4.0 | ✅ Dipakai (kitab yang dikaji di Kajian Al-Ihsan). Sub-judul «فصل» jadi paragraf; halaman tanpa judul diberi judul dari daftar isi Wikisource. Teks sumber tanpa harakat; sebagian ayat tanpa tanda ﴿﴾. Hitung kata: tidak ada kata yang hilang. |
 | 'Umdatul Ahkam — Abdul Ghani Al-Maqdisi (w. 600 H) | – | Wikisource «العمدة في الأحكام»; OpenITI `0600CabdGhaniMaqdisi.CumdatAhkam` | – | ⏳ Belum: di Wikisource baru 9 hadits (dari ±430), berdasarkan edisi modern 1442 H. Teks lengkapnya ada di OpenITI; menunggu persetujuan pemilik (lihat catatan riset 2026-12-23). |
-| Riyadhus Shalihin — An-Nawawi (w. 676 H) | – | Wikisource «رياض الصالحين»; OpenITI `0676Nawawi.RiyadSalihin` | – | ⏳ Belum: teks Wikisource (387 halaman ketikan) terlalu banyak salah ketik. Teks yang bagus ada di OpenITI; menunggu persetujuan pemilik (lihat catatan riset 2026-12-23). |
+| Riyadhus Shalihin — Imam An-Nawawi (w. 676 H) | `riyadhus-shalihin` | OpenITI, berkas [`0676Nawawi.RiyadSalihin.Shamela0002348-ara5`](https://raw.githubusercontent.com/OpenITI/0700AH/392e5507e87835ec4ecde5bb7845010074dea245/data/0676Nawawi/0676Nawawi.RiyadSalihin/0676Nawawi.RiyadSalihin.Shamela0002348-ara5), versi `392e5507` (8 Desember 2026), SHA-256 `a601cbcb6b1846c00f10e9fb38377bb1609fe664d90fe01f1506aa9c10d5d88e`. Dasar teksnya cetakan Dar Ibn Katsir (Damaskus–Beirut), 1428 H/2007 M, tahqiq Dr. Mahir Yasin Al-Fahl, yang mempersilakan siapa pun mencetaknya gratis untuk amal ([saaid.org](https://saaid.org/book/open.php?book=2281), [forum Ahlul Hadits](https://www.ahlalhdeeth.com/vb/archive/index.php/t-117145.html)). | CC BY-NC-SA 4.0 | ✅ Dipakai (kitab yang dikaji di Kajian Al-Ihsan) — hanya matan An-Nawawi; kata pengantar dan catatan kaki penyunting tidak disertakan. 38 salah ketik diperbaiki, masing-masing dengan alasannya di `sumber/riyadhus-shalihin.meta.json`. [Satu biografi beliau](https://shuounislamiya.org/7763) menyebut syarat «tidak diubah sedikit pun»; karena itu semua perubahan dicatat dan teks ini tidak disebut sebagai edisi beliau apa adanya. Gambar garis di hadits 576 tidak bisa ditampilkan; hanya tulisannya yang ada. |
 
 ### Ketentuan CC BY-SA 4.0 (untuk teks dari Wikisource)
 
@@ -31,11 +31,28 @@ Aplikasi ini **gratis dan non-komersial**.
 - **Berbagi serupa:** file JSON turunan (`data/kitab/<id>.json`) juga berlisensi CC BY-SA 4.0.
 - Isi asli kitab (matan) karya ulama yang wafat berabad-abad lalu: domain publik.
 
+### Ketentuan CC BY-NC-SA 4.0 (untuk teks dari OpenITI)
+
+- **Non-komersial:** hanya boleh dipakai selama aplikasi gratis dan tidak mencari untung.
+- **Atribusi & tandai perubahan:** sebut OpenITI, nama berkas, dan versinya; perubahan ditulis di
+  kolom `lisensi` pada JSON (tampil di Daftar Isi dan halaman "Tentang").
+- **Berbagi serupa:** file JSON turunannya juga berlisensi CC BY-NC-SA 4.0.
+- Tulisan penyunting modern (pengantar, catatan kaki, penjelasan) **tidak** diambil.
+
 ### Cara konversi
 
 ```
 dart run tools/wikisource_ke_json.dart data/sumber/<id>.meta.json
 ```
+
+Untuk teks OpenITI, unduh dulu berkas di `_konversi.berkas`, lalu:
+
+```
+dart run tools/openiti_ke_json.dart data/sumber/<id>.meta.json <berkas yang diunduh>
+```
+
+Alat ini menolak berkas yang SHA-256-nya berbeda, dan menolak perbaikan (`koreksi`) yang tidak
+ketemu tepat satu kali di teks.
 
 Setiap hasil konversi diperiksa dengan menghitung kata sumber vs hasil:
 
@@ -44,7 +61,12 @@ Setiap hasil konversi diperiksa dengan menghitung kata sumber vs hasil:
   (lihat `buang_baris` di `sumber/kitab-tauhid.meta.json`); judul bab «كتاب التوحيد» untuk bagian pembuka.
 - Tujuh kitab tambahan (2026-12-17): jumlah kata sumber = hasil untuk semuanya (selain judul
   bab pembuka yang ditambahkan).
-- Teks diambil **apa adanya** dari Wikisource dan belum dibandingkan kata per kata dengan
+- `riyadhus-shalihin`: 117.456 kata sumber, tidak ada yang hilang. Semua perbedaan berasal dari
+  perbaikan yang tercatat dan kata yang terpotong di sumber (mis. «ا للهم» → «اللهم»). Teksnya
+  dibandingkan kata per kata dengan tiga cetakan lain. Dari 538 potongan ayat, 534 sama huruf demi
+  huruf dengan mushaf, 3 hanya beda cara tulis, dan 1 («رب إني أسكنت», hadits 1867) memang tertulis
+  begitu di naskahnya; 478 nomor ayat yang dirujuk sudah cocok.
+- Teks **dari Wikisource** diambil apa adanya dan belum dibandingkan kata per kata dengan
   cetakan kitab. Bila ada salah ketik, perbaiki di Wikisource lalu ambil revisi barunya
   (jangan mengetik ulang dari ingatan).
 
@@ -69,7 +91,7 @@ diubah asalkan non-komersial, sumbernya disebut, dan hasilnya berlisensi sama. M
 [kebijakan OpenITI](https://openiti.github.io/docs/Copyright_Questions.html), teks klasiknya domain
 publik dan tulisan penyunting modern dibuang. Keraguan yang tersisa: hampir separuh teksnya berasal
 dari Al-Maktabah Asy-Syamilah, yang syarat pemakaiannya tidak jelas.
-→ **Belum dipakai. Menunggu keputusan pemilik.**
+→ Dipakai untuk kitab yang tidak ada atau kurang baik di Wikisource.
 
 **Riyadhus Shalihin di Wikisource tidak lolos pemeriksaan mutu.** Catatan lama ("ratusan halaman
 pindaian terpisah") keliru: isinya teks ketikan di 387 halaman. Masalahnya, 258 tempat tidak cocok
@@ -81,7 +103,7 @@ dan catatan penyunting tercampur ke dalam teks.
 | Kitab | Hasil | Alasan |
 |---|---|---|
 | Al-Aqidah Al-Wasithiyah, Ighatsatul Lahfan, Syarhus Sunnah (matan) | ✅ Sudah ada di aplikasi | – |
-| Riyadhus Shalihin (An-Nawawi, w. 676 H) | ⏳ Menunggu keputusan pemilik | Teks yang bagus hanya ada di OpenITI (tahqiq Dr. Mahir Yasin Al-Fahl). |
+| Riyadhus Shalihin (An-Nawawi, w. 676 H) | ✅ Sudah masuk, dari OpenITI | Tahqiq Dr. Mahir Yasin Al-Fahl. |
 | 'Umdatul Ahkam (Abdul Ghani Al-Maqdisi, w. 600 H) | ⏳ Menunggu keputusan pemilik | Lengkap hanya di OpenITI. Penjelasan kata milik penyunting modern harus dibuang, matannya saja yang dipakai. |
 | Tafsir As-Sa'di (w. 1376 H / 1957 M) | ⏳ Tunggu 1 Januari 2028 | UU 28/2014 Pasal 58: dilindungi seumur hidup penulis + 70 tahun. |
 | Shahih At-Targhib wat-Tarhib (Al-Albani, w. 1420 H) | ⛔ Tidak bisa | Karya modern. Kitab asalnya, At-Targhib wat-Tarhib karya Al-Mundziri (w. 656 H), ada di OpenITI, tetapi memuat juga hadits yang tidak dimasukkan Al-Albani. |
